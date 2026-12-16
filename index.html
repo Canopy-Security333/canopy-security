@@ -314,6 +314,30 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-s
 .pd-full-text{font-size:14px;color:var(--text-primary);margin-top:8px;line-height:1.6}
 .pd-expires{font-size:10px;color:var(--text-tertiary);margin-top:6px}
 .pd-empty{text-align:center;padding:32px 20px;font-size:13px;color:var(--text-secondary)}
+/* ── HOME: PASS DOWNS CARD ── */
+.hpd-card{padding:10px 14px;margin-bottom:10px}
+.hpd-hdr{display:flex;align-items:center;justify-content:space-between}
+.hpd-title{font-size:13px;font-weight:600;color:var(--text-primary);line-height:1.2}
+.hpd-count{min-width:20px;text-align:center;font-size:11px;font-weight:600;color:var(--text-secondary);background:var(--bg-secondary);border:0.5px solid var(--border-primary);border-radius:999px;padding:1px 7px}
+.hpd-row{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:0.5px solid var(--border-secondary);padding:7px 0;cursor:pointer;font-family:inherit}
+.hpd-row:last-child{border-bottom:none}
+.hpd-row:active{opacity:.6}
+.hpd-meta{font-size:11px;color:var(--text-secondary);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hpd-subject{font-size:13px;font-weight:500;color:var(--text-primary);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Email-style pass down: compose sheet + note viewer */
+.pdm-row{display:flex;align-items:center;gap:10px;border-bottom:0.5px solid var(--border-primary);padding:10px 0}
+.pdm-label{font-size:13px;color:var(--text-secondary);width:54px;flex-shrink:0}
+.pdm-val{font-size:14px;color:var(--text-primary);min-width:0;overflow-wrap:anywhere}
+.modal .pdm-input,.modal .pdm-body{flex:1;min-width:0;width:100%;font-size:16px;font-family:inherit;color:var(--text-primary);background:none!important;border:none!important;outline:none;padding:0;border-radius:0}
+.pdm-input{font-weight:600}
+.pdm-body{height:170px;resize:none;line-height:1.5}
+.pdm-input::placeholder,.pdm-body::placeholder{color:var(--text-tertiary);font-weight:400}
+.pdm-auto{background:var(--bg-secondary);border-radius:var(--radius-md);padding:8px 12px;margin-bottom:10px;max-height:120px;overflow-y:auto;font-size:13px;line-height:1.45;color:var(--text-primary)}
+.pdm-auto-title{font-size:11px;color:var(--text-secondary);margin-bottom:4px}
+.pdv-subject{font-size:18px;font-weight:600;color:var(--text-primary);line-height:1.35;overflow-wrap:anywhere}
+.pdv-body{font-size:15px;color:var(--text-primary);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;max-height:50vh;padding:14px 0}
+.hpd-empty{font-size:12px;color:var(--text-secondary);padding:6px 0}
+.hpd-link{background:none;border:none;color:var(--blue);font-size:13px;cursor:pointer;padding:2px 0 0;font-family:inherit}
 /* ── TOP NAV (FE) ── */
 .top-nav{background:var(--bg-primary);border-bottom:0.5px solid var(--border-secondary);padding:0 8px;display:flex;align-items:center;height:44px;gap:2px}
 .tn-btn{display:flex;align-items:center;gap:4px;padding:6px 8px;border:none;background:none;cursor:pointer;border-radius:var(--radius-sm);font-family:inherit;font-size:13px;color:var(--text-secondary);white-space:nowrap}
@@ -818,8 +842,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-s
       <div class="modal-title" style="margin-bottom:0">Any pass downs?</div>
       <button onclick="closePassDownModal()" style="width:30px;height:30px;border-radius:50%;border:0.5px solid var(--border-primary);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:16px;flex-shrink:0">✕</button>
     </div>
-    <div class="modal-sub">Leave a note for the next officer on duty. Visible on the check-in screen for 7 days.</div>
-    <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:10px"><textarea class="modal-textarea" id="pd-textarea" placeholder="e.g. North parking lot light is out — facilities notified…" oninput="updatePdBtn()" style="flex:1;margin-bottom:0"></textarea><button class="mic-btn" id="mic-btn-pd" onclick="toggleDictation('pd-textarea','mic-btn-pd')" title="Dictate note" style="flex-shrink:0;margin-top:1px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="9" y1="22" x2="15" y2="22"/></svg></button></div>
+    <div class="pdm-row"><span class="pdm-label">From</span><span class="pdm-val" id="pd-from"></span></div>
+    <div class="pdm-row"><label class="pdm-label" for="pd-subject">Subject</label><input class="pdm-input" id="pd-subject" type="text" maxlength="80" autocomplete="off" enterkeyhint="next" placeholder="Short summary" oninput="updatePdBtn()" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('pd-textarea').focus();}"></div>
+    <div style="display:flex;gap:8px;align-items:flex-start;padding:12px 0 8px"><textarea class="pdm-body" id="pd-textarea" aria-label="Full details" placeholder="Full details…" oninput="updatePdBtn()" style="height:130px"></textarea>
+<button class="mic-btn" id="mic-btn-pd" onclick="toggleDictation('pd-textarea','mic-btn-pd')" title="Dictate note" style="flex-shrink:0;margin-top:1px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="9" y1="22" x2="15" y2="22"/></svg></button></div>
+    <div class="pdm-auto" id="pd-auto" style="display:none"><div class="pdm-auto-title">Included automatically</div><div id="pd-auto-list"></div></div>
+    <div style="font-size:11px;color:var(--text-secondary);margin-bottom:12px" id="pd-hint"></div>
     <button class="modal-primary-btn" id="pd-submit-btn" onclick="submitPassDown()" disabled>Save pass down &amp; end shift</button>
     <button class="modal-secondary-btn" onclick="skipPassDown()">No pass downs — end shift</button>
   </div>
@@ -828,11 +856,24 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-s
 <!-- ADD PASS DOWN SHEET -->
 <div class="modal-backdrop" id="add-pd-sheet">
   <div class="modal">
-    <div class="modal-title">Add pass down</div>
-    <div class="modal-sub">Leave a note for the next officer. Visible on check-in for 7 days.</div>
-    <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:10px"><textarea class="modal-textarea" id="add-pd-textarea" placeholder="e.g. Badge reader at Canopy 3 side entrance is intermittent…" oninput="updateAddPdBtn()" style="flex:1;margin-bottom:0"></textarea><button class="mic-btn" id="mic-btn-addpd" onclick="toggleDictation('add-pd-textarea','mic-btn-addpd')" title="Dictate note" style="flex-shrink:0;margin-top:1px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="9" y1="22" x2="15" y2="22"/></svg></button></div>
+    <div class="modal-title">New pass down</div>
+    <div class="pdm-row"><span class="pdm-label">From</span><span class="pdm-val" id="add-pd-from"></span></div>
+    <div class="pdm-row"><label class="pdm-label" for="add-pd-subject">Subject</label><input class="pdm-input" id="add-pd-subject" type="text" maxlength="80" autocomplete="off" enterkeyhint="next" placeholder="Short summary (required)" oninput="updateAddPdBtn()" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('add-pd-textarea').focus();}"></div>
+    <div style="display:flex;gap:8px;align-items:flex-start;padding:12px 0 8px"><textarea class="pdm-body" id="add-pd-textarea" aria-label="Full details" placeholder="Full details…"></textarea>
+<button class="mic-btn" id="mic-btn-addpd" onclick="toggleDictation('add-pd-textarea','mic-btn-addpd')" title="Dictate note" style="flex-shrink:0;margin-top:1px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="9" y1="22" x2="15" y2="22"/></svg></button></div>
+    <div style="font-size:11px;color:var(--text-secondary);margin-bottom:12px">Visible to all officers for 7 days.</div>
     <button class="modal-primary-btn" id="add-pd-submit-btn" onclick="submitAddPassDown()" disabled>Save pass down</button>
     <button class="modal-secondary-btn" onclick="closeAddPassDownSheet()">Cancel</button>
+  </div>
+</div>
+
+<!-- PASS DOWN NOTE VIEWER (opened from the Home card) -->
+<div class="modal-backdrop" id="pd-view-sheet" onclick="if(event.target===this)closePassDownNote()">
+  <div class="modal">
+    <div class="pdv-subject" id="pd-view-subject"></div>
+    <div class="pdm-row" style="padding-top:8px"><span class="pdm-val" id="pd-view-from" style="font-size:12px;color:var(--text-secondary)"></span></div>
+    <div class="pdv-body" id="pd-view-body"></div>
+    <button class="modal-secondary-btn" onclick="closePassDownNote()">Close</button>
   </div>
 </div>
 
@@ -1037,6 +1078,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-s
   <!-- HOME PANE -->
   <div id="pane-home" class="pane act" style="padding:0;display:flex;flex-direction:column;height:calc(100vh - 112px)">
     <div style="flex:1;overflow-y:auto;padding:14px 14px 80px">
+    <!-- Pass Downs card: officer-typed notes only (renderHomePassDowns) -->
+    <div class="card hpd-card" id="home-pd-card">
+      <div class="hpd-hdr"><span class="hpd-title">Pass downs</span><span class="hpd-count" id="home-pd-count">0</span></div>
+      <div id="home-pd-list"><div class="hpd-empty">No pass down notes.</div></div>
+      <button class="hpd-link" onclick="openActivePassDowns()">View all pass downs →</button>
+    </div>
     <div class="toast" id="note-toast">Note added to DAR</div>
     <!-- DAR Banner + Drawer -->
     <div id="dar-banner-wrap" style="margin-bottom:4px">
@@ -2220,6 +2267,7 @@ function updateHomeTiles(){
   renderShiftOverview();
   renderMSTBanner();
   updateNMOpenCard();
+  if(paneVisible('home'))renderHomePassDowns(); // not while History is open — it prunes older notes
   const nmEl=document.getElementById('qa-nm-sub');
   if(nmEl)nmEl.textContent=stats.nm===0?'0 reports this shift':stats.nm+' report'+(stats.nm!==1?'s':'')+' this shift';
   const nmTile=document.getElementById('home-tile-nearmiss');
@@ -2387,12 +2435,20 @@ async function refreshActiveOfficers(){
 }
 function populateSelect(){const s=document.getElementById('ci-sel');s.innerHTML='<option value="">Select your name...</option>'+officers.map(o=>{const isActive=activeOfficerNames.has(o)&&o!==officer;return`<option value="${o}"${isActive?' disabled':''}>${o}${isActive?' (checked in)':''}</option>`;}).join('')+'<option disabled>──────────────</option><option value="Admin">Admin</option>';}
 function ciReady(){document.getElementById('ci-btn').disabled=!document.getElementById('ci-sel').value}
-async function doCheckin(){const n=document.getElementById('ci-sel').value;if(!n)return;officer=n;shiftStart=new Date();shiftId='shift-'+officerSlug(n)+'-'+Date.now();resetBoilerState();loadBoilerChecksForShift();darLog=await _loadDarEntriesForMonth();_rebuildHourlyState();stats={patrols:0,nm:0,checks:0};feCheckState={};localStorage.setItem('current_officer',n);_applyOfficerToUI(n);renderShiftOverview();addEntry('checkin','Shift started','Officer '+n+' signed in. Patrol shift began.');timerInt=setInterval(()=>{const d=Math.floor((Date.now()-shiftStart)/1000);const h=Math.floor(d/3600),m=Math.floor((d%3600)/60),s=d%60;const p=v=>String(v).padStart(2,'0');document.getElementById('hdr-timer').textContent=p(h)+':'+p(m)+':'+p(s)+' on shift';},1000);_shiftRestored=true;saveActiveShift();saveShiftToSupabase();prevScreen='main';showScreen('main');showPane('home',null);updateHomeTiles();saveActiveShift();saveShiftToSupabase();}
-function updatePdBtn(){document.getElementById('pd-submit-btn').disabled=!document.getElementById('pd-textarea').value.trim();}
-function updateAddPdBtn(){document.getElementById('add-pd-submit-btn').disabled=!document.getElementById('add-pd-textarea').value.trim();}
-function openAddPassDownSheet(){document.getElementById('add-pd-sheet').classList.add('open');document.getElementById('add-pd-textarea').value='';document.getElementById('add-pd-submit-btn').disabled=true;}
+async function doCheckin(){const n=document.getElementById('ci-sel').value;if(!n)return;officer=n;shiftStart=new Date();shiftId='shift-'+officerSlug(n)+'-'+Date.now();resetBoilerState();loadBoilerChecksForShift();await _ensureLiveSync();darLog=await _loadDarEntriesForMonth();_rebuildHourlyState();stats={patrols:0,nm:0,checks:0};feCheckState={};localStorage.setItem('current_officer',n);_applyOfficerToUI(n);renderShiftOverview();addEntry('checkin','Shift started','Officer '+n+' signed in. Patrol shift began.');timerInt=setInterval(()=>{const d=Math.floor((Date.now()-shiftStart)/1000);const h=Math.floor(d/3600),m=Math.floor((d%3600)/60),s=d%60;const p=v=>String(v).padStart(2,'0');document.getElementById('hdr-timer').textContent=p(h)+':'+p(m)+':'+p(s)+' on shift';},1000);_shiftRestored=true;saveActiveShift();saveShiftToSupabase();prevScreen='main';showScreen('main');showPane('home',null);updateHomeTiles();saveActiveShift();saveShiftToSupabase();}
+// End of shift: a subject is needed once the officer types details; keys/badges lists alone can be saved without one.
+function updatePdBtn(){
+  const subject=document.getElementById('pd-subject').value.trim(),body=document.getElementById('pd-textarea').value.trim();
+  const needsSubject=!!body&&!subject;
+  document.getElementById('pd-submit-btn').disabled=needsSubject||(!subject&&!_pdAutoKeysBlock&&!_pdAutoBadgesBlock);
+  const hint=document.getElementById('pd-hint');
+  hint.textContent=needsSubject?'Add a subject to save this note.':'Visible to all officers for 7 days.';
+  hint.style.color=needsSubject?'var(--text-warning)':'var(--text-secondary)';
+}
+function updateAddPdBtn(){document.getElementById('add-pd-submit-btn').disabled=!document.getElementById('add-pd-subject').value.trim();}
+function openAddPassDownSheet(){document.getElementById('add-pd-sheet').classList.add('open');document.getElementById('add-pd-from').textContent=officer||'';document.getElementById('add-pd-subject').value='';document.getElementById('add-pd-textarea').value='';document.getElementById('add-pd-submit-btn').disabled=true;}
 function closeAddPassDownSheet(){document.getElementById('add-pd-sheet').classList.remove('open');}
-async function submitAddPassDown(){const text=document.getElementById('add-pd-textarea').value.trim();if(!text)return;const time=new Date().toISOString();let pdId='pd-'+Date.now();try{if(window._supabase){const{data:{session}}=await window._supabase.auth.getSession();if(session){const{data,error}=await window._supabase.from('pass_downs').insert({user_id:session.user.id,officer_name:officer,message:text,created_at:time}).select('id').single();if(!error&&data)pdId=String(data.id);}}}catch(e){console.warn('submitAddPassDown error:',e.message);}passDowns.unshift({id:pdId,officer,text,time});saveStorage();closeAddPassDownSheet();renderPassDownsPage();showToast('pd-page-toast','✓ Pass down saved');}
+async function submitAddPassDown(){const subject=document.getElementById('add-pd-subject').value.trim();if(!subject)return;const text=_pdCompose(subject,document.getElementById('add-pd-textarea').value);const time=new Date().toISOString();let pdId='pd-'+Date.now();try{if(window._supabase){const{data:{session}}=await window._supabase.auth.getSession();if(session){const{data,error}=await window._supabase.from('pass_downs').insert({user_id:session.user.id,officer_name:officer,message:text,created_at:time}).select('id').single();if(!error&&data)pdId=String(data.id);}}}catch(e){console.warn('submitAddPassDown error:',e.message);}passDowns.unshift({id:pdId,officer,text,time});saveStorage();closeAddPassDownSheet();renderPassDownsPage();renderHomePassDowns();showToast('pd-page-toast','✓ Pass down saved');}
 function openPassDownModal(){
   loadKeyState();
   loadBadgeState();
@@ -2426,26 +2482,27 @@ function openPassDownModal(){
     });
     _pdAutoBadgesBlock=block;
   }
-  const prefix=(_pdAutoKeysBlock?_pdAutoKeysBlock+'\n':'')+(_pdAutoBadgesBlock?_pdAutoBadgesBlock+'\n':'');
-  textarea.value=prefix;
-  document.getElementById('pd-submit-btn').disabled=!textarea.value.trim();
+  // Lists are shown read-only: they're always saved in full as their own notes, separate from what the officer types.
+  const autoHtml=[_pdAutoKeysBlock,_pdAutoBadgesBlock].filter(Boolean).map(_fmtPdText).join('<div style="height:6px"></div>');
+  document.getElementById('pd-auto-list').innerHTML=autoHtml;
+  document.getElementById('pd-auto').style.display=autoHtml?'block':'none';
+  document.getElementById('pd-from').textContent=officer||'';
+  document.getElementById('pd-subject').value='';
+  textarea.value='';
+  updatePdBtn();
   document.getElementById('pd-modal').classList.add('open');
 }
 function closePassDownModal(){document.getElementById('pd-modal').classList.remove('open');}
 async function submitPassDown(){
-  const fullText=document.getElementById('pd-textarea').value.trim();
-  if(!fullText)return;
+  const subject=document.getElementById('pd-subject').value.trim(),body=document.getElementById('pd-textarea').value.trim();
+  if(body&&!subject)return;
   const time=new Date().toISOString();
-
-  let extra=fullText;
-  if(_pdAutoKeysBlock)extra=extra.replace(_pdAutoKeysBlock.trim(),'').trim();
-  if(_pdAutoBadgesBlock)extra=extra.replace(_pdAutoBadgesBlock.trim(),'').trim();
 
   const notesToCreate=[];
   if(_pdAutoKeysBlock)notesToCreate.push({text:_pdAutoKeysBlock.trim(),key_ids:Object.keys(keyCheckedOut)});
   if(_pdAutoBadgesBlock)notesToCreate.push({text:_pdAutoBadgesBlock.trim(),badge_ids:Object.keys(badgeCheckedOut)});
-  if(extra)notesToCreate.push({text:extra});
-  if(!notesToCreate.length)notesToCreate.push({text:fullText}); // officer deleted the auto text and wrote something else entirely
+  if(subject)notesToCreate.push({text:_pdCompose(subject,body)});
+  if(!notesToCreate.length)return;
 
   for(const note of notesToCreate){
     let pdId='pd-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
@@ -2465,6 +2522,7 @@ async function submitPassDown(){
   }
 
   saveStorage();
+  renderHomePassDowns();
   closePassDownModal();
   finalizeShift();
 }
@@ -2473,12 +2531,13 @@ function skipPassDown(){closePassDownModal();finalizeShift();}
 function _pdShortenLabels(labels){if(labels.length<2)return labels.join(', ');const m=labels.map(l=>/^(.*\S)\s+(\S+)$/.exec(l));if(m.every(x=>x&&x[1]===m[0][1]))return m[0][1]+' '+m.map(x=>x[2]).join(', ');return labels.join(', ');}
 // Cut at ~max chars on a word boundary; strip trailing period/punctuation before adding "…".
 function _pdTruncWords(s,max){s=String(s||'').replace(/\s+/g,' ').trim();if(s.length<=max)return s;let cut=s.slice(0,max);const sp=cut.lastIndexOf(' ');if(sp>max*0.5)cut=cut.slice(0,sp);return cut.replace(/[\s.,;:]+$/,'')+'…';}
+const _PD_SUBJ='Subject: ';
 // Pass down text → HTML: keeps line breaks, bold header line (multi-line notes only), hanging-indent bullets.
 // Badges tile icon (same as Home → Badges) shown in place of the 🪪 emoji in the "BADGES STILL OUT" header (stored text keeps the emoji).
 const _PD_BADGE_SVG='<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="#7C5CFC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.2em;margin-right:1px"><path d="M9 2h6v3a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><rect x="5" y="6" width="14" height="16" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M8 19h8"/></svg>';
 // Display-only cleanup of old-format keys/badges bullets: drop phone, "Issued … by …", and "out to".
 function _pdCleanAutoLine(s){s=String(s||'');s=s.replace(/\.?\s*Issued\s+.*?\s+by\s+[^.]*\.?\s*$/i,'');s=s.replace(/\.?\s*Issued\s+\S+(?:\s?[AP]M)?\s+by\s+[^.,;]+\.?/gi,'');s=s.replace(/,?\s*\+?\(?\d[\d\s().-]{8,}\d\)?/g,m=>m.replace(/\D/g,'').length>=10?'':m);s=s.replace(/—\s*out to\s+/i,'— ');return s.replace(/\s{2,}/g,' ').replace(/[\s.,;]+$/,'').trim();}
-function _fmtPdText(text){const lines=String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);const autoKind=['keys','badges'].includes(_pdKind({text}));return lines.map((l,i)=>{if(i===0&&lines.length>1&&(/^\p{Extended_Pictographic}/u.test(l)||l.endsWith(':'))){let h=_esc(l.replace(/:$/,''));if(h.startsWith('🪪'))h=_PD_BADGE_SVG+h.slice(2);return `<div style="font-weight:600;margin-bottom:2px">${h}</div>`;}const b=/^(•|-)\s+(.*)$/.exec(l);if(b){const body=(autoKind&&b[2].includes(' — '))?_pdCleanAutoLine(b[2]):b[2];return `<div style="display:flex;gap:6px;padding-left:4px;margin-top:2px"><span style="flex-shrink:0">•</span><span style="min-width:0">${_esc(body)}</span></div>`;}return `<div>${_esc(l)}</div>`;}).join('');}
+function _fmtPdText(text){const lines=String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);const autoKind=['keys','badges'].includes(_pdKind({text}));return lines.map((l,i)=>{if(i===0&&l.startsWith(_PD_SUBJ))return `<div style="font-weight:600;margin-bottom:2px">${_esc(l.slice(_PD_SUBJ.length))}</div>`;if(i===0&&lines.length>1&&(/^\p{Extended_Pictographic}/u.test(l)||l.endsWith(':'))){let h=_esc(l.replace(/:$/,''));if(h.startsWith('🪪'))h=_PD_BADGE_SVG+h.slice(2);return `<div style="font-weight:600;margin-bottom:2px">${h}</div>`;}const b=/^(•|-)\s+(.*)$/.exec(l);if(b){const body=(autoKind&&b[2].includes(' — '))?_pdCleanAutoLine(b[2]):b[2];return `<div style="display:flex;gap:6px;padding-left:4px;margin-top:2px"><span style="flex-shrink:0">•</span><span style="min-width:0">${_esc(body)}</span></div>`;}return `<div>${_esc(l)}</div>`;}).join('');}
 // ── Live pass down de-dupe (display only; History/export still show everything) ──
 // Kind is read from the text at render time — polling sync rebuilds passDowns without stored flags.
 const _PD_KEYS_HDR='🔑 KEYS STILL OUT:',_PD_BADGES_HDR='🪪 BADGES STILL OUT:';
@@ -2500,11 +2559,64 @@ function _pdAutoBlocks(p){const out={};let cur=null;_pdLines(p).forEach(l=>{if(l
 // Blank pass downs are never shown. Display only — History/export still use the full stored text.
 function _visiblePassDowns(list){const ts=p=>{const n=new Date(p.time).getTime();return Number.isFinite(n)?n:0;};const sorted=(list||[]).slice().sort((a,b)=>ts(b)-ts(a));const seen={keys:false,badges:false};const out=[];sorted.forEach(p=>{if(!String(p&&p.text||'').trim())return;if(!_pdIsPureAuto(p)){out.push(p);return;}const kinds=_pdAutoKinds(p);const fresh=kinds.filter(k=>!seen[k]);kinds.forEach(k=>{seen[k]=true;});if(kinds.length&&!fresh.length)return;if(fresh.length<kinds.length){const blocks=_pdAutoBlocks(p);out.push(Object.assign({},p,{text:fresh.map(k=>(blocks[k]||[]).join('\n')).join('\n\n')}));return;}out.push(p);});return out.filter(p=>_fmtPdText(p.text).replace(/<[^>]*>/g,'').trim());}
 function renderPassDownsBanner(){prunePassDowns();const banner=document.getElementById('pd-banner');const vis=_visiblePassDowns(passDowns).filter(p=>_fmtPdText(p.text).replace(/<[^>]*>/g,'').trim());if(!vis.length){banner.style.display='none';return;}banner.style.display='block';document.getElementById('pd-banner-count').textContent=vis.length;document.getElementById('pd-banner-items').innerHTML=vis.map(p=>`<div class="pd-item-preview${_pdIsOfficerNote(p)?' pd-officer-note':''}"${_pdKind(p)==='nm'?' style="border-left:3px solid #E24B4A;padding-left:8px"':''}><div class="pd-preview-from">${p.officer} · ${fmtRelative(p.time)}</div><div class="pd-preview-text">${_fmtPdText(p.text)}</div></div>`).join('');}
+// ── Home "Pass downs" card: officer-typed notes only ──
+// Checked by text prefix, not auto_nm — the periodic sync rebuilds passDowns and the flag can't be relied on.
+const _PD_AUTO_PREFIXES=['🚨','🔑','🪪']; // near miss, keys still out, badges still out
+function isOfficerNote(pd){const t=String(pd&&pd.text||'').trimStart();return !!t&&!_PD_AUTO_PREFIXES.some(x=>t.startsWith(x));}
+// Subject is stored as the first line of the message ("Subject: …"), so no database column is needed.
+// Notes without one (older notes, end-of-shift notes) use their first line as the subject.
+function _pdCompose(subject,body){return (_PD_SUBJ+subject.replace(/\s+/g,' ').trim()+'\n\n'+String(body||'').trim()).trim();}
+function _pdSplit(text){const t=String(text||'').trim();const nl=t.search(/\r?\n/);const first=(nl<0?t:t.slice(0,nl)).trim(),rest=nl<0?'':t.slice(nl).trim();return first.startsWith(_PD_SUBJ)?{subject:first.slice(_PD_SUBJ.length).trim(),body:rest,typed:true}:{subject:first,body:rest,typed:false};}
+function openPassDownNote(id){
+  const p=passDowns.find(x=>String(x.id)===id);if(!p)return;
+  const n=_pdSplit(p.text);
+  // No typed subject: show the note whole under a generic heading rather than splitting the officer's sentence
+  document.getElementById('pd-view-subject').textContent=n.typed?n.subject:'Pass down';
+  document.getElementById('pd-view-from').textContent=(p.officer||'')+' · '+fmtFull(p.time);
+  const body=document.getElementById('pd-view-body');
+  body.textContent=n.typed?(n.body||'No further details.'):p.text.trim();
+  document.getElementById('pd-view-sheet').classList.add('open');
+  body.scrollTop=0;
+}
+function closePassDownNote(){document.getElementById('pd-view-sheet').classList.remove('open');}
+function renderHomePassDowns(){
+  prunePassDowns();
+  const list=document.getElementById('home-pd-list');
+  if(!list)return;
+  const notes=passDowns.filter(isOfficerNote).sort((a,b)=>new Date(b.time)-new Date(a.time));
+  document.getElementById('home-pd-count').textContent=notes.length;
+  list.innerHTML=notes.length?notes.slice(0,3).map(p=>`<button class="hpd-row" data-id="${_esc(p.id)}" onclick="openPassDownNote(this.dataset.id)"><div class="hpd-subject">${_esc(_pdSplit(p.text).subject)}</div><div class="hpd-meta">${_esc(p.officer)} · ${fmtRelative(p.time)}</div></button>`).join(''):'<div class="hpd-empty">No pass down notes.</div>';
+}
+// Same navigation as Reports → Pass downs, but always lands on the Active tab (the pane remembers the last tab used).
+function openActivePassDowns(){showPDSub('active',document.getElementById('pd-tab-active'));showPane('passdowns',null);}
 function renderPassDownsPage(){prunePassDowns();const list=document.getElementById('pd-full-list');const vis=_visiblePassDowns(passDowns).filter(p=>_fmtPdText(p.text).replace(/<[^>]*>/g,'').trim());if(!vis.length){list.innerHTML='<div class="pd-empty">No active pass downs.</div>';return;}list.innerHTML=vis.map(p=>`<div class="pd-full-item${_pdIsOfficerNote(p)?' pd-officer-note':''}"${_pdKind(p)==='nm'?' style="border-left:3px solid #E24B4A;padding-left:12px;background:rgba(226,75,74,0.04)"':''}><div style="display:flex;align-items:center;justify-content:space-between"><div class="pd-full-from">${p.officer}</div><div class="pd-full-time">${fmtRelative(p.time)}</div></div><div class="pd-full-text">${_fmtPdText(p.text)}</div><div class="pd-expires">Expires in ${daysUntilExpiry(p.time)} day${daysUntilExpiry(p.time)!==1?'s':''}</div></div>`).join('');}
 function showPDSub(id,btn){document.getElementById('pd-sub-active').style.display=id==='active'?'block':'none';document.getElementById('pd-sub-history').style.display=id==='history'?'block':'none';document.querySelectorAll('#pd-tab-active,#pd-tab-history').forEach(b=>b.classList.remove('act'));if(btn)btn.classList.add('act');if(id==='history'){populatePDHistoryFilters();renderPDHistory();loadAllPassDownsFromSupabase();}}
 function populatePDHistoryFilters(){const oS=document.getElementById('pd-hist-officer');const mS=document.getElementById('pd-hist-month');const curO=oS.value;const curM=mS.value;const uO=[...new Set(passDowns.map(p=>p.officer).filter(Boolean))].sort();const uM=[...new Set(passDowns.map(p=>fmtMonthYear(p.time)))];oS.innerHTML='<option value="">All officers</option>'+uO.map(o=>`<option value="${o}">${o}</option>`).join('');mS.innerHTML='<option value="">All time</option>'+uM.map(m=>`<option value="${m}">${m}</option>`).join('');if(curO)oS.value=curO;if(curM)mS.value=curM;}
 function renderPDHistory(){const oF=document.getElementById('pd-hist-officer').value;const mF=document.getElementById('pd-hist-month').value;let items=passDowns.filter(p=>{if(oF&&p.officer!==oF)return false;if(mF&&fmtMonthYear(p.time)!==mF)return false;return true;});items.sort((a,b)=>new Date(b.time)-new Date(a.time));document.getElementById('pd-hist-count').textContent=items.length+' pass down'+(items.length!==1?'s':'');document.getElementById('pd-hist-list').innerHTML=items.length?items.map(pd=>`<div class="pd-full-item${_pdIsOfficerNote(pd)?' pd-officer-note':''}" style="margin-bottom:8px${_pdKind(pd)==='nm'?';border-left:3px solid #E24B4A;padding-left:12px;background:rgba(226,75,74,0.04)':''}"><div class="pd-full-from">${_esc(pd.officer)}<span class="pd-full-time">${fmtFull(pd.time)}</span></div><div class="pd-full-text">${_fmtPdText(pd.text)}</div>${_pdKind(pd)==='nm'?'<div class="pd-expires" style="color:var(--text-danger);font-size:10px;margin-top:4px">Auto-generated from Near Miss</div>':''}</div>`).join(''):'<div class="no-results">No pass downs found.</div>';}
 async function loadAllPassDownsFromSupabase(){try{if(!window._supabase)return;const{data,error}=await window._supabase.from('pass_downs').select('*').order('created_at',{ascending:false});if(error||!data)return;const mapped=data.map(_pdFromRow);mapped.forEach(p=>{const ex=passDowns.find(x=>String(x.id)===p.id);if(!ex)passDowns.unshift(p);else if(!String(ex.text||'').trim()&&p.text)ex.text=p.text;});saveStorage();}catch(e){}}
+// Catch up on pass downs this device missed (app closed/offline): last 7 days, merge only — never removes anything local.
+// Pure keys/badges reminders are skipped: they're pruned locally once returned, and reloading them would bring stale ones back.
+async function loadRecentPassDownsFromSupabase(){
+  try{
+    if(!window._supabase)return;
+    const{data:{session}}=await window._supabase.auth.getSession();
+    if(!session)return;
+    const{data,error}=await window._supabase.from('pass_downs').select('*').gte('created_at',new Date(Date.now()-SEVEN_DAYS).toISOString()).order('created_at',{ascending:false});
+    if(error){console.warn('loadRecentPassDowns error:',error.message);return;}
+    let changed=false;
+    (data||[]).map(_pdFromRow).forEach(p=>{
+      const ex=passDowns.find(x=>String(x.id)===p.id);
+      if(ex){if(!String(ex.text||'').trim()&&p.text){ex.text=p.text;changed=true;}return;}
+      if(_pdIsPureAuto(p))return;
+      passDowns.push(p);changed=true;
+    });
+    if(!changed)return;
+    saveStorage();
+    renderPassDownsBanner();
+    renderHomePassDowns();
+    if(paneVisible('passdowns'))renderPassDownsPage();
+  }catch(e){console.warn('loadRecentPassDowns exception:',e.message);}
+}
 function exportPassDownReport(){const oF=document.getElementById('pd-hist-officer').value;const mF=document.getElementById('pd-hist-month').value;let items=passDowns.filter(p=>{if(oF&&p.officer!==oF)return false;if(mF&&fmtMonthYear(p.time)!==mF)return false;return true;});items.sort((a,b)=>new Date(b.time)-new Date(a.time));let txt='PASS DOWN REPORT\n';txt+='Generated: '+fmtFull(new Date())+'\n';txt+='Filter: '+(oF||'All officers')+' \xB7 '+(mF||'All time')+'\n';txt+='Total: '+items.length+' pass down'+(items.length!==1?'s':'')+'\n\n';items.forEach(pd=>{txt+=fmtFull(pd.time)+'\n';txt+='Officer: '+pd.officer+'\n';txt+=pd.text+'\n';if(pd.auto_nm)txt+='(Auto-generated from Near Miss)\n';txt+='\n';});txt+='================\nEnd of report';const today=new Date().toISOString().slice(0,10);const blob=new Blob([txt],{type:'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='passdown-report-'+today+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},100);}
 function exportMetersPDF(){var loggedCount=meters.filter(function(m){return m.saved;}).length;if(!loggedCount)return;showToast('meter-toast','Generating report…');var now=new Date();var monthYear=now.toLocaleString('en-US',{month:'long',year:'numeric'});var dateStr=fmtFull(now);var officerName=officer||'Unknown';var buildRows=function(bldg){return meters.filter(function(m){return m.building===bldg;}).map(function(m){var prev=m.history[11];if(m.saved){var curr=Number(m.reading);var diff=curr-prev;var sign=diff>=0?'+':'';var col=diff>=0?'#1D9E75':'#E24B4A';return'<tr><td>'+_esc(m.name)+'</td><td class="mono">'+_esc(m.id)+'</td><td class="num">'+prev.toLocaleString()+'</td><td class="num">'+curr.toLocaleString()+'</td><td class="num" style="color:'+col+';font-weight:600">'+sign+diff.toLocaleString()+'</td><td>'+m.unit+'</td></tr>';}return'<tr class="nr"><td>'+_esc(m.name)+'</td><td class="mono">'+_esc(m.id)+'</td><td class="num">'+prev.toLocaleString()+'</td><td class="num muted">— Not logged</td><td></td><td>'+m.unit+'</td></tr>';}).join('');};var th='<thead><tr><th>Meter</th><th>Meter ID</th><th style="text-align:right">Last Reading</th><th style="text-align:right">This Month</th><th style="text-align:right">Change</th><th>Unit</th></tr></thead>';var css='*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:10pt;color:#111;background:#fff;padding:24px 28px}h1{font-size:16pt;font-weight:700;margin-bottom:6px}.meta{font-size:9pt;color:#444;line-height:1.9;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid #111}.meta strong{color:#111}.bldg{font-size:11pt;font-weight:700;margin:18px 0 8px;padding-bottom:4px;border-bottom:1px solid #ccc}table{width:100%;border-collapse:collapse;margin-bottom:8px;font-size:9pt}th{background:#222;color:#fff;padding:6px 8px;text-align:left;font-size:8pt;font-weight:600;letter-spacing:.04em;text-transform:uppercase}td{padding:5px 8px;border-bottom:0.5px solid #e0e0e0;vertical-align:middle}tr:last-child td{border-bottom:none}.num{text-align:right;font-variant-numeric:tabular-nums}.mono{font-family:"Courier New",monospace;font-size:8pt;color:#555}.muted{color:#aaa;font-style:italic}.nr td{color:#bbb}.nr td:first-child{color:#888}.footer{margin-top:20px;padding-top:8px;border-top:0.5px solid #ccc;font-size:8pt;color:#666;display:flex;justify-content:space-between}@media print{body{padding:0}tr{page-break-inside:avoid}.bldg{page-break-after:avoid}}';var html='<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Utility Meter Report</title><style>'+css+'</style></head><body>';html+='<h1>Utility Meter Report</h1><div class="meta"><strong>Site:</strong> Canopy Campus &nbsp;&nbsp;<strong>Officer:</strong> '+_esc(officerName)+'&nbsp;&nbsp;<strong>Period:</strong> '+_esc(monthYear)+'<br><strong>Generated:</strong> '+_esc(dateStr)+'&nbsp;&nbsp;<strong>Meters logged:</strong> '+loggedCount+' of '+meters.length+'</div>';html+='<div class="bldg">Canopy 1</div><table>'+th+'<tbody>'+buildRows('Canopy 1')+'</tbody></table>';html+='<div class="bldg">Canopy 3</div><table>'+th+'<tbody>'+buildRows('Canopy 3')+'</tbody></table>';html+='<div class="footer"><span>Report generated by '+_esc(officerName)+' on '+_esc(dateStr)+'</span><span>Canopy Campus Security — Confidential</span></div></body></html>';var iframe=document.createElement('iframe');iframe.style.cssText='position:fixed;right:-9999px;bottom:-9999px;width:1px;height:1px;border:none;';document.body.appendChild(iframe);iframe.contentDocument.open();iframe.contentDocument.write(html);iframe.contentDocument.close();setTimeout(function(){try{iframe.contentWindow.print();}catch(e){}setTimeout(function(){if(iframe.parentNode)iframe.parentNode.removeChild(iframe);},1000);},400);}
 function finalizeShift(){const _endingOfficer=officer;clearShiftFromSupabase(_endingOfficer);activeOfficerNames.delete(_endingOfficer);const endTime=new Date();const dur=Math.floor((endTime-shiftStart)/60000);const h=Math.floor(dur/60),m=dur%60;const durStr=(h>0?h+'h ':'')+m+'m';addEntry('checkout','Shift ended','Officer '+officer+' signed out. Duration: '+durStr+'.');clearInterval(timerInt);const record={id:'dar-'+Date.now(),officer,date:shiftStart.toISOString(),dateLabel:fmtDate(shiftStart),entries:currentShiftEntries().map(e=>({...e,time:e.time instanceof Date?e.time.toISOString():e.time}))};saveStorage();document.getElementById('eos-sub').textContent='Good work, '+officer.split(' ')[0]+'!';document.getElementById('eos-stats').innerHTML=`<div class="eos-stat-row"><span class="eos-stat-label">Officer</span><span class="eos-stat-val">${officer}</span></div><div class="eos-stat-row"><span class="eos-stat-label">Sign-in</span><span class="eos-stat-val">${fmt(shiftStart)}</span></div><div class="eos-stat-row"><span class="eos-stat-label">Sign-out</span><span class="eos-stat-val">${fmt(endTime)}</span></div><div class="eos-stat-row"><span class="eos-stat-label">Duration</span><span class="eos-stat-val">${durStr}</span></div><div class="eos-stat-row"><span class="eos-stat-label">DAR entries</span><span class="eos-stat-val">${record.entries.length}</span></div><div class="eos-stat-row"><span class="eos-stat-label">Near miss reports</span><span class="eos-stat-val">${stats.nm}</span></div>`;const _shiftRecord=record;
@@ -2522,6 +2634,7 @@ function finalizeShift(){const _endingOfficer=officer;clearShiftFromSupabase(_en
   clearActiveShift();officer=null;shiftStart=null;shiftId=null;darLog=[];stats={patrols:0,nm:0,checks:0};clearInterval(_soInt);_soInt=null;resetBoilerState();renderShiftOverview();showScreen('eos');}
 function returnToCheckin(){
   renderPassDownsBanner();
+  renderHomePassDowns();
   const sel=document.getElementById('ci-sel');
   sel.value='';
   document.getElementById('ci-btn').disabled=true;
@@ -2762,7 +2875,7 @@ function toggleDictation(inputId,btnId){
   recognition.onend=()=>{
     btn.classList.remove('recording');
     btn.title='Dictate note';
-    const placeholders={'note-input':'e.g. Escorted visitor to Canopy 3…','dar-note-input':'Add a note to this DAR…','nm-desc':'Describe what was observed...','pd-textarea':'e.g. North parking lot light is out — facilities notified…','add-pd-textarea':'e.g. Badge reader at Canopy 3 side entrance is intermittent…','history-search-input':'Search DAR entries…','detail-search-input':'Search DAR entries…'};
+    const placeholders={'note-input':'e.g. Escorted visitor to Canopy 3…','dar-note-input':'Add a note to this DAR…','nm-desc':'Describe what was observed...','pd-textarea':'Full details…','add-pd-textarea':'Full details…','history-search-input':'Search DAR entries…','detail-search-input':'Search DAR entries…'};
     inp.placeholder=placeholders[inputId]||'';
     activeDictation=null;
     inp.focus();
@@ -4527,7 +4640,7 @@ function clearPinErr(){document.getElementById('pin-err').classList.remove('show
 function tryUnlock(){const v=document.getElementById('pin-field').value;if(v===adminPin){document.getElementById('admin-locked-panel').style.display='none';document.getElementById('admin-unlocked').style.display='block';renderOfficerList();renderAdminQRGrid();renderNMComplianceAdmin();renderMSTComplianceAdmin();}else{document.getElementById('pin-err').classList.add('show');document.getElementById('pin-field').value='';}}
 function lockAdmin(){document.getElementById('admin-unlocked').style.display='none';document.getElementById('admin-locked-panel').style.display='block';document.getElementById('pin-field').value='';}
 (function(){const h=new Date().getHours();const morning=h>=5&&h<12;const afternoon=h>=12&&h<17;const evening=h>=17&&h<21;const greetings=[...(morning?['Good morning.','Rise and shine.','Morning. Let\'s keep it safe.','Start strong, stay sharp.','Morning officer. The campus is yours.']:[]),...(afternoon?['Good afternoon.','Afternoon. All quiet?','Hey there. Ready to roll?','Midday check — you\'re on.','Keep your eyes open out there.']:[]),...(evening?['Good evening.','Evening shift. You\'ve got this.','Good evening, officer.','Evening patrol starts now.','The campus is counting on you.']:[]),...(!morning&&!afternoon&&!evening?['Burning the midnight oil.','Night shift. Stay sharp.','All quiet on the night watch?','Darkness is no excuse for complacency.','The night belongs to the prepared.']:[]),'Good to see you.','Welcome back.','Another day, another safe campus.','Ready to make the rounds?','Eyes open, coffee ready.','Glad you\'re here.','Let\'s keep Canopy safe.','The campus is in good hands.','On duty and looking sharp.','You\'re on. Let\'s go.','Safety first. Always.','Boots on the ground.','If you see something, say something.','A safe campus starts with you.','Stay alert. Stay safe.','Your presence makes a difference.','Trust your instincts out there.','Check in, check around, check back.','Every patrol matters.','Secure the campus. Protect the people.','Report it. Don\'t ignore it.','Be the reason someone feels safe today.','Awareness is your best tool.','You\'re not just watching — you\'re protecting.','Stay hydrated and stay focused.','One shift at a time. You\'ve got this.'];const shuffled=greetings.sort(()=>Math.random()-0.5);let idx=0;function cycleGreeting(){const el=document.getElementById('ci-greeting');if(!el)return;el.classList.add('fading');setTimeout(()=>{idx=(idx+1)%shuffled.length;el.textContent=shuffled[idx];el.classList.remove('fading');},500);}idx=Math.floor(Math.random()*shuffled.length);const el=document.getElementById('ci-greeting');if(el)el.textContent=shuffled[idx];setInterval(cycleGreeting,4000);})();
-loadStorage();loadNMHistory();updateNMOpenCard();populateSelect();renderPassDownsBanner();
+loadStorage();loadNMHistory();updateNMOpenCard();populateSelect();renderPassDownsBanner();renderHomePassDowns();
 </script>
 <script>
 if('serviceWorker' in navigator){
@@ -4605,6 +4718,7 @@ async function _initApp(){
   await loadBadgeCheckedOutFromSupabase();
   loadMonthlySafetyTipFromSupabase();
   loadNearMissFromSupabase();
+  loadRecentPassDownsFromSupabase();
 
   // 5b. Start Realtime listeners now that we have a confirmed user
   _setupRealtimeListeners();
@@ -4707,6 +4821,7 @@ async function doLogin(){
       spinner.style.display='none';
     }else{
       showScreen('checkin');
+      loadRecentPassDownsFromSupabase();
     }
   }catch(e){
     errEl.textContent='Connection error. Please check your internet and try again.';
@@ -4843,6 +4958,7 @@ async function autoCreateNearMissPassDown(report) {
   passDowns.unshift(autoPD);
   saveStorage();
   renderPassDownsBanner();
+  renderHomePassDowns();
   if(paneVisible('passdowns'))renderPassDownsPage();
 }
 async function loadNearMissFromSupabase() {
@@ -4913,6 +5029,25 @@ async function loadAllNearMissFromSupabase() {
    SUPABASE REALTIME LISTENERS
 ══════════════════════════════════════ */
 
+// Start live sync at check-in if it isn't running: after a fresh sign-in, or after End Shift (which clears _supabaseUserId
+// so a device with no officer isn't pulled into a shift started elsewhere). Call only once `officer` is set.
+async function _ensureLiveSync(){
+  try{
+    if(!window._supabase||_supabaseUserId)return;
+    const{data:{session}}=await window._supabase.auth.getSession();
+    if(!session)return;
+    _supabaseUserId=session.user.id;
+    // Catch up on anything missed while sync was off (not awaited — check-in shouldn't wait on these)
+    loadKeyCheckedOutFromSupabase();
+    loadBadgeCheckedOutFromSupabase();
+    loadMonthlySafetyTipFromSupabase();
+    loadNearMissFromSupabase();
+    loadRecentPassDownsFromSupabase();
+    _setupRealtimeListeners();
+    _startRealtimeHealthCheck();
+    _startCatchupRefresh();
+  }catch(e){console.warn('_ensureLiveSync error:',e.message);}
+}
 function _setupRealtimeListeners(){
   if(!window._supabase||!_supabaseUserId)return;
 
@@ -4925,15 +5060,17 @@ function _setupRealtimeListeners(){
 
   // Tear down any previous channel (e.g. after _initApp re-runs on pageshow)
   if(window._realtimeChannel){
-    try{window._supabase.removeChannel(window._realtimeChannel);}catch(e){}
-    window._realtimeChannel=null;
+    const old=window._realtimeChannel;
+    window._realtimeChannel=null; // clear first, so the old channel's CLOSED event is ignored below
+    try{window._supabase.removeChannel(old);}catch(e){}
   }
 
   // Returns true if pane-<id> is currently the visible pane
   const paneVisible=id=>{const el=document.getElementById('pane-'+id);return el&&el.style.display!=='none';};
 
-  window._realtimeChannel=window._supabase
-    .channel('app-sync-'+_supabaseUserId)
+  const ch=window._supabase.channel('app-sync-'+_supabaseUserId);
+  window._realtimeChannel=ch;
+  ch
 
     /* ── active_shifts ──────────────────────────────────────
        • UPDATE — sync DAR log + stats from another device
@@ -5085,6 +5222,7 @@ function _setupRealtimeListeners(){
         passDowns.unshift(pd);
         saveStorage();
         renderPassDownsBanner();
+        renderHomePassDowns();
         updateHomeTiles();
         if(paneVisible('passdowns')){renderPassDownsPage();}
       }catch(e){}
@@ -5106,10 +5244,13 @@ function _setupRealtimeListeners(){
     })
 
     .subscribe((status)=>{
+      // A replaced channel reports CLOSED when torn down — reacting to it caused an endless 5s reconnect loop
+      if(window._realtimeChannel!==ch)return;
       if(status==='SUBSCRIBED'){
         console.log('[Realtime] Live sync active');
         _realtimeRetryCount=0;
         _realtimeSubscribed=true;
+        loadRecentPassDownsFromSupabase(); // catch anything posted while disconnected
       }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
         _realtimeSubscribed=false;
         // Keep retrying indefinitely with a backoff that caps at 30s — a security app
@@ -5117,7 +5258,7 @@ function _setupRealtimeListeners(){
         _realtimeRetryCount++;
         const delay=Math.min(30000,5000*_realtimeRetryCount);
         console.warn('[Realtime] '+status+' — reconnecting in '+(delay/1000)+'s (attempt '+_realtimeRetryCount+')…');
-        setTimeout(()=>_setupRealtimeListeners(),delay);
+        setTimeout(()=>{if(window._realtimeChannel===ch&&!_realtimeSubscribed)_setupRealtimeListeners();},delay);
       }
     });
 }
@@ -5279,6 +5420,7 @@ function _startPolling(){
           passDowns=newPDs;
           saveStorage();
           renderPassDownsBanner();
+          renderHomePassDowns();
           if(paneVisible('passdowns')) renderPassDownsPage();
         }
       }
@@ -5992,6 +6134,7 @@ async function confirmKeyReturn(){
   pruneReturnedItemsPassDowns();
   saveStorage();
   renderPassDownsBanner();
+  renderHomePassDowns();
   if(paneVisible('passdowns'))renderPassDownsPage();
 }
 
@@ -6660,6 +6803,7 @@ async function confirmBadgeReturn(){
   pruneReturnedItemsPassDowns();
   saveStorage();
   renderPassDownsBanner();
+  renderHomePassDowns();
   if(paneVisible('passdowns'))renderPassDownsPage();
 }
 
