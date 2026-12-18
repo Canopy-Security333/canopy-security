@@ -338,6 +338,26 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-s
 .pdv-body{font-size:15px;color:var(--text-primary);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;max-height:50vh;padding:14px 0}
 .hpd-empty{font-size:12px;color:var(--text-secondary);padding:6px 0}
 .hpd-link{background:none;border:none;color:var(--blue);font-size:13px;cursor:pointer;padding:2px 0 0;font-family:inherit}
+.hpd-foot{display:flex;justify-content:space-between;align-items:center}
+.hpd-meta .tk-late{color:var(--red);font-weight:600}
+.hpd-meta .tk-today{color:var(--text-warning);font-weight:600}
+.tk-seg{display:flex;gap:4px;background:var(--bg-secondary);border-radius:var(--radius-md);padding:3px;margin-bottom:6px}
+.tk-seg button{flex:1;padding:7px;font-size:13px;font-family:inherit;font-weight:500;border:none;border-radius:calc(var(--radius-md) - 2px);background:none;color:var(--text-secondary);cursor:pointer}
+.tk-seg button.act{background:var(--bg-primary);color:var(--text-primary);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.modal .pdm-date{flex:1;min-width:0;font-size:15px;font-family:inherit;color:var(--text-primary);background:none!important;border:none!important;outline:none;padding:0}
+.tk-opt{font-size:11px;color:var(--text-tertiary)}
+.tk-due{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg-secondary);color:var(--text-secondary)}
+.tk-due.tk-late{background:rgba(226,75,74,.15);color:var(--red)}
+.tk-due.tk-today{background:var(--bg-warning);color:var(--text-warning)}
+.modal .tk-note{width:100%;box-sizing:border-box;height:64px;resize:none;font-size:15px;font-family:inherit;line-height:1.4;color:var(--text-primary);background:var(--bg-secondary)!important;border:0.5px solid var(--border-primary)!important;border-radius:var(--radius-md);padding:8px 10px;margin:4px 0 10px;outline:none}
+.tk-hint{font-size:12px;color:var(--text-warning);margin:6px 0}
+.tk-hint:empty{display:none}
+.tk-danger{color:var(--red)!important}
+.tk-closed{font-size:13px;line-height:1.45;color:var(--text-primary);background:var(--bg-secondary);border-radius:var(--radius-md);padding:8px 12px;margin-bottom:10px}
+.tk-all-list{max-height:52vh;overflow-y:auto;margin:6px 0 10px}
+.tk-all-list .hpd-row{padding:9px 0}
+#task-view-sheet .modal-secondary-btn,#tasks-all-sheet .tk-seg{margin-bottom:8px}
+#task-view-sheet .modal,#tasks-all-sheet .modal{max-height:92vh;overflow-y:auto}
 /* ── TOP NAV (FE) ── */
 .top-nav{background:var(--bg-primary);border-bottom:0.5px solid var(--border-secondary);padding:0 8px;display:flex;align-items:center;height:44px;gap:2px}
 .tn-btn{display:flex;align-items:center;gap:4px;padding:6px 8px;border:none;background:none;cursor:pointer;border-radius:var(--radius-sm);font-family:inherit;font-size:13px;color:var(--text-secondary);white-space:nowrap}
@@ -842,27 +862,31 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-s
       <div class="modal-title" style="margin-bottom:0">Any pass downs?</div>
       <button onclick="closePassDownModal()" style="width:30px;height:30px;border-radius:50%;border:0.5px solid var(--border-primary);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:16px;flex-shrink:0">✕</button>
     </div>
+    <div class="tk-seg" role="group" aria-label="Type"><button type="button" id="pd-mode-task" onclick="setPdMode('task')">Task</button><button type="button" id="pd-mode-info" onclick="setPdMode('info')">Info only</button></div>
     <div class="pdm-row"><span class="pdm-label">From</span><span class="pdm-val" id="pd-from"></span></div>
     <div class="pdm-row"><label class="pdm-label" for="pd-subject">Subject</label><input class="pdm-input" id="pd-subject" type="text" maxlength="80" autocomplete="off" enterkeyhint="next" placeholder="Short summary" oninput="updatePdBtn()" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('pd-textarea').focus();}"></div>
+    <div class="pdm-row" id="pd-due-row"><label class="pdm-label" for="pd-due">Due</label><input class="pdm-date" id="pd-due" type="date"><span class="tk-opt">optional</span></div>
     <div style="display:flex;gap:8px;align-items:flex-start;padding:12px 0 8px"><textarea class="pdm-body" id="pd-textarea" aria-label="Full details" placeholder="Full details…" oninput="updatePdBtn()" style="height:130px"></textarea>
 <button class="mic-btn" id="mic-btn-pd" onclick="toggleDictation('pd-textarea','mic-btn-pd')" title="Dictate note" style="flex-shrink:0;margin-top:1px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="9" y1="22" x2="15" y2="22"/></svg></button></div>
     <div class="pdm-auto" id="pd-auto" style="display:none"><div class="pdm-auto-title">Included automatically</div><div id="pd-auto-list"></div></div>
     <div style="font-size:11px;color:var(--text-secondary);margin-bottom:12px" id="pd-hint"></div>
-    <button class="modal-primary-btn" id="pd-submit-btn" onclick="submitPassDown()" disabled>Save pass down &amp; end shift</button>
-    <button class="modal-secondary-btn" onclick="skipPassDown()">No pass downs — end shift</button>
+    <button class="modal-primary-btn" id="pd-submit-btn" onclick="submitPassDown()" disabled>Save &amp; end shift</button>
+    <button class="modal-secondary-btn" onclick="skipPassDown()">Nothing to pass down — end shift</button>
   </div>
 </div>
 
 <!-- ADD PASS DOWN SHEET -->
 <div class="modal-backdrop" id="add-pd-sheet">
   <div class="modal">
-    <div class="modal-title">New pass down</div>
+    <div class="modal-title" id="add-pd-title">New task</div>
+    <div class="tk-seg" role="group" aria-label="Type"><button type="button" id="add-pd-mode-task" onclick="setAddPdMode('task')">Task</button><button type="button" id="add-pd-mode-info" onclick="setAddPdMode('info')">Info only</button></div>
     <div class="pdm-row"><span class="pdm-label">From</span><span class="pdm-val" id="add-pd-from"></span></div>
     <div class="pdm-row"><label class="pdm-label" for="add-pd-subject">Subject</label><input class="pdm-input" id="add-pd-subject" type="text" maxlength="80" autocomplete="off" enterkeyhint="next" placeholder="Short summary (required)" oninput="updateAddPdBtn()" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('add-pd-textarea').focus();}"></div>
+    <div class="pdm-row" id="add-pd-due-row"><label class="pdm-label" for="add-pd-due">Due</label><input class="pdm-date" id="add-pd-due" type="date"><span class="tk-opt">optional</span></div>
     <div style="display:flex;gap:8px;align-items:flex-start;padding:12px 0 8px"><textarea class="pdm-body" id="add-pd-textarea" aria-label="Full details" placeholder="Full details…"></textarea>
 <button class="mic-btn" id="mic-btn-addpd" onclick="toggleDictation('add-pd-textarea','mic-btn-addpd')" title="Dictate note" style="flex-shrink:0;margin-top:1px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="9" y1="22" x2="15" y2="22"/></svg></button></div>
-    <div style="font-size:11px;color:var(--text-secondary);margin-bottom:12px">Visible to all officers for 7 days.</div>
-    <button class="modal-primary-btn" id="add-pd-submit-btn" onclick="submitAddPassDown()" disabled>Save pass down</button>
+    <div style="font-size:11px;color:var(--text-secondary);margin-bottom:12px" id="add-pd-hint">Stays on Home until someone completes it.</div>
+    <button class="modal-primary-btn" id="add-pd-submit-btn" onclick="submitAddPassDown()" disabled>Save task</button>
     <button class="modal-secondary-btn" onclick="closeAddPassDownSheet()">Cancel</button>
   </div>
 </div>
@@ -874,6 +898,44 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-s
     <div class="pdm-row" style="padding-top:8px"><span class="pdm-val" id="pd-view-from" style="font-size:12px;color:var(--text-secondary)"></span></div>
     <div class="pdv-body" id="pd-view-body"></div>
     <button class="modal-secondary-btn" onclick="closePassDownNote()">Close</button>
+  </div>
+</div>
+
+<!-- ALL TASKS -->
+<div class="modal-backdrop" id="tasks-all-sheet" onclick="if(event.target===this)closeAllTasks()">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div class="modal-title" style="margin-bottom:0">Tasks</div>
+      <button onclick="closeAllTasks()" style="width:30px;height:30px;border-radius:50%;border:0.5px solid var(--border-primary);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:16px;flex-shrink:0">✕</button>
+    </div>
+    <div class="tk-seg"><button type="button" id="tasks-tab-open" onclick="showTasksTab('open')">Open</button><button type="button" id="tasks-tab-closed" onclick="showTasksTab('closed')">Closed (30 days)</button></div>
+    <div id="tasks-all-list" class="tk-all-list"></div>
+    <button class="modal-secondary-btn" onclick="closeAllTasks();openAddPassDownSheet('task')">+ Add task</button>
+  </div>
+</div>
+
+<!-- TASK VIEWER (opened from the Home Tasks card / all tasks list) -->
+<div class="modal-backdrop" id="task-view-sheet" onclick="if(event.target===this)closeTask()">
+  <div class="modal">
+    <div class="pdv-subject" id="task-view-subject"></div>
+    <div class="pdm-row" style="padding-top:8px;flex-wrap:wrap;gap:6px"><span class="pdm-val" id="task-view-from" style="font-size:12px;color:var(--text-secondary)"></span><span class="tk-due" id="task-view-due"></span></div>
+    <div class="pdv-body" id="task-view-body" style="max-height:32vh"></div>
+    <div id="task-view-closed" class="tk-closed" style="display:none"></div>
+    <div id="task-view-actions">
+      <textarea class="tk-note" id="task-view-note" maxlength="300" placeholder="Comment for the DAR (optional) — e.g. arrived 9:10, left 2:30"></textarea>
+      <div id="task-view-main">
+        <button class="modal-primary-btn" id="task-complete-btn" onclick="completeTask()">✓ Mark completed</button>
+        <button class="modal-secondary-btn" id="task-notdone-btn" onclick="showTaskNotDone(true)">Didn't happen…</button>
+      </div>
+      <div id="task-view-notdone" style="display:none">
+        <div class="pdm-row"><label class="pdm-label" for="task-resched-date" style="width:auto">Move to</label><input class="pdm-date" id="task-resched-date" type="date" oninput="document.getElementById('task-resched-btn').disabled=!this.value"></div>
+        <button class="modal-primary-btn" id="task-resched-btn" onclick="rescheduleTask()" disabled style="margin-top:10px">Reschedule</button>
+        <button class="modal-secondary-btn tk-danger" id="task-cancel-btn" onclick="cancelTask()">Cancel task</button>
+        <button class="modal-secondary-btn" onclick="showTaskNotDone(false)">Back</button>
+      </div>
+      <div class="tk-hint" id="task-view-hint"></div>
+    </div>
+    <button class="modal-secondary-btn" onclick="closeTask()">Close</button>
   </div>
 </div>
 
@@ -1078,12 +1140,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-s
   <!-- HOME PANE -->
   <div id="pane-home" class="pane act" style="padding:0;display:flex;flex-direction:column;height:calc(100vh - 112px)">
     <div style="flex:1;overflow-y:auto;padding:14px 14px 80px">
-    <!-- Pass Downs card: officer-typed notes only (renderHomePassDowns) -->
-    <div class="card hpd-card" id="home-pd-card">
-      <div class="hpd-hdr"><span class="hpd-title">Pass downs</span><span class="hpd-count" id="home-pd-count">0</span></div>
-      <div id="home-pd-list"><div class="hpd-empty">No pass down notes.</div></div>
-      <button class="hpd-link" onclick="openActivePassDowns()">View all pass downs →</button>
+    <!-- Tasks card: open tasks stay here until someone completes or cancels them (renderHomeTasks) -->
+    <div class="card hpd-card" id="home-task-card">
+      <div class="hpd-hdr"><span class="hpd-title">Tasks</span><span class="hpd-count" id="home-task-count">0</span></div>
+      <div id="home-task-list"><div class="hpd-empty">No open tasks.</div></div>
+      <div class="hpd-foot"><button class="hpd-link" onclick="openAllTasks()">View all tasks →</button><button class="hpd-link" onclick="openAddPassDownSheet('task')">+ Add task</button></div>
     </div>
+    <div class="toast" id="task-toast">✓ Task completed</div>
     <div class="toast" id="note-toast">Note added to DAR</div>
     <!-- DAR Banner + Drawer -->
     <div id="dar-banner-wrap" style="margin-bottom:4px">
@@ -1561,7 +1624,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-s
       <button class="dar-tab" id="pd-tab-history" onclick="showPDSub('history',this)">History</button>
     </div>
     <div id="pd-sub-active">
-      <button onclick="openAddPassDownSheet()" style="width:100%;margin:10px 0 4px;padding:11px;font-size:13px;font-family:inherit;font-weight:600;background:none;border:0.5px solid var(--border-primary);border-radius:var(--radius-lg);cursor:pointer;color:var(--text-primary);display:flex;align-items:center;justify-content:center;gap:6px"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Add pass down</button>
+      <button onclick="openAddPassDownSheet('info')" style="width:100%;margin:10px 0 4px;padding:11px;font-size:13px;font-family:inherit;font-weight:600;background:none;border:0.5px solid var(--border-primary);border-radius:var(--radius-lg);cursor:pointer;color:var(--text-primary);display:flex;align-items:center;justify-content:center;gap:6px"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Add pass down</button>
       <div style="margin-top:4px" id="pd-full-list"></div>
     </div>
     <div id="pd-sub-history" style="display:none">
@@ -2229,6 +2292,8 @@ const fmtMonthYear=d=>new Date(d).toLocaleDateString('en-US',{month:'long',year:
 const fmtDayLong=d=>new Date(d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
 const fmtShortDate=d=>new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const fmtRelative=iso=>{const h=Math.floor((Date.now()-new Date(iso))/3600000);if(h<1)return'Just now';if(h<24)return h+'h ago';const d=Math.floor(h/24);return d===1?'Yesterday':d+'d ago';};
+// Defined here (not with the other helpers further down) so startup rendering of pass downs and tasks can use it.
+function _esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 const daysUntilExpiry=iso=>Math.ceil((SEVEN_DAYS-(Date.now()-new Date(iso)))/86400000);
 function showToast(id,msg){const t=document.getElementById(id);if(!t)return;if(msg)t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
 function getHomeBtn(){return null;}
@@ -2436,19 +2501,43 @@ async function refreshActiveOfficers(){
 function populateSelect(){const s=document.getElementById('ci-sel');s.innerHTML='<option value="">Select your name...</option>'+officers.map(o=>{const isActive=activeOfficerNames.has(o)&&o!==officer;return`<option value="${o}"${isActive?' disabled':''}>${o}${isActive?' (checked in)':''}</option>`;}).join('')+'<option disabled>──────────────</option><option value="Admin">Admin</option>';}
 function ciReady(){document.getElementById('ci-btn').disabled=!document.getElementById('ci-sel').value}
 async function doCheckin(){const n=document.getElementById('ci-sel').value;if(!n)return;officer=n;shiftStart=new Date();shiftId='shift-'+officerSlug(n)+'-'+Date.now();resetBoilerState();loadBoilerChecksForShift();await _ensureLiveSync();darLog=await _loadDarEntriesForMonth();_rebuildHourlyState();stats={patrols:0,nm:0,checks:0};feCheckState={};localStorage.setItem('current_officer',n);_applyOfficerToUI(n);renderShiftOverview();addEntry('checkin','Shift started','Officer '+n+' signed in. Patrol shift began.');timerInt=setInterval(()=>{const d=Math.floor((Date.now()-shiftStart)/1000);const h=Math.floor(d/3600),m=Math.floor((d%3600)/60),s=d%60;const p=v=>String(v).padStart(2,'0');document.getElementById('hdr-timer').textContent=p(h)+':'+p(m)+':'+p(s)+' on shift';},1000);_shiftRestored=true;saveActiveShift();saveShiftToSupabase();prevScreen='main';showScreen('main');showPane('home',null);updateHomeTiles();saveActiveShift();saveShiftToSupabase();}
+let _pdMode='task';
+function setPdMode(m){_pdMode=m==='info'?'info':'task';document.getElementById('pd-mode-task').classList.toggle('act',_pdMode==='task');document.getElementById('pd-mode-info').classList.toggle('act',_pdMode==='info');document.getElementById('pd-due-row').style.display=_pdMode==='task'?'':'none';updatePdBtn();}
 // End of shift: a subject is needed once the officer types details; keys/badges lists alone can be saved without one.
 function updatePdBtn(){
   const subject=document.getElementById('pd-subject').value.trim(),body=document.getElementById('pd-textarea').value.trim();
   const needsSubject=!!body&&!subject;
   document.getElementById('pd-submit-btn').disabled=needsSubject||(!subject&&!_pdAutoKeysBlock&&!_pdAutoBadgesBlock);
   const hint=document.getElementById('pd-hint');
-  hint.textContent=needsSubject?'Add a subject to save this note.':'Visible to all officers for 7 days.';
+  hint.textContent=needsSubject?'Add a subject to save this note.':_pdMode==='task'?'Your note becomes a task that stays on Home until someone completes it.':'Visible to all officers for 7 days.';
   hint.style.color=needsSubject?'var(--text-warning)':'var(--text-secondary)';
 }
 function updateAddPdBtn(){document.getElementById('add-pd-submit-btn').disabled=!document.getElementById('add-pd-subject').value.trim();}
-function openAddPassDownSheet(){document.getElementById('add-pd-sheet').classList.add('open');document.getElementById('add-pd-from').textContent=officer||'';document.getElementById('add-pd-subject').value='';document.getElementById('add-pd-textarea').value='';document.getElementById('add-pd-submit-btn').disabled=true;}
+let _addPdMode='task';
+function setAddPdMode(m){
+  _addPdMode=m==='info'?'info':'task';const task=_addPdMode==='task';
+  document.getElementById('add-pd-mode-task').classList.toggle('act',task);
+  document.getElementById('add-pd-mode-info').classList.toggle('act',!task);
+  document.getElementById('add-pd-title').textContent=task?'New task':'New pass down';
+  document.getElementById('add-pd-due-row').style.display=task?'':'none';
+  const h=document.getElementById('add-pd-hint');h.textContent=task?'Stays on Home until someone completes it.':'Info only — visible to all officers for 7 days.';h.style.color='var(--text-secondary)';
+  document.getElementById('add-pd-submit-btn').textContent=task?'Save task':'Save pass down';
+}
+function openAddPassDownSheet(mode){document.getElementById('add-pd-sheet').classList.add('open');document.getElementById('add-pd-from').textContent=officer||'';document.getElementById('add-pd-subject').value='';document.getElementById('add-pd-textarea').value='';document.getElementById('add-pd-due').value='';document.getElementById('add-pd-due').min=_tkToday();setAddPdMode(mode);document.getElementById('add-pd-submit-btn').disabled=true;}
 function closeAddPassDownSheet(){document.getElementById('add-pd-sheet').classList.remove('open');}
-async function submitAddPassDown(){const subject=document.getElementById('add-pd-subject').value.trim();if(!subject)return;const text=_pdCompose(subject,document.getElementById('add-pd-textarea').value);const time=new Date().toISOString();let pdId='pd-'+Date.now();try{if(window._supabase){const{data:{session}}=await window._supabase.auth.getSession();if(session){const{data,error}=await window._supabase.from('pass_downs').insert({user_id:session.user.id,officer_name:officer,message:text,created_at:time}).select('id').single();if(!error&&data)pdId=String(data.id);}}}catch(e){console.warn('submitAddPassDown error:',e.message);}passDowns.unshift({id:pdId,officer,text,time});saveStorage();closeAddPassDownSheet();renderPassDownsPage();renderHomePassDowns();showToast('pd-page-toast','✓ Pass down saved');}
+async function submitAddPassDown(){
+  const subject=document.getElementById('add-pd-subject').value.trim();if(!subject)return;
+  const details=document.getElementById('add-pd-textarea').value;
+  const btn=document.getElementById('add-pd-submit-btn');
+  if(_addPdMode==='task'){
+    btn.disabled=true;btn.textContent='Saving…';
+    const row=await _tkCreate(subject,details,document.getElementById('add-pd-due').value);
+    btn.textContent='Save task';
+    if(!row){btn.disabled=false;const h=document.getElementById('add-pd-hint');h.textContent='Couldn’t save the task — check your connection and try again.';h.style.color='var(--text-warning)';return;}
+    closeAddPassDownSheet();renderHomeTasks();showToast(paneVisible('home')?'task-toast':'pd-page-toast','✓ Task added');return;
+  }
+  const text=_pdCompose(subject,details);const time=new Date().toISOString();let pdId='pd-'+Date.now();try{if(window._supabase){const{data:{session}}=await window._supabase.auth.getSession();if(session){const{data,error}=await window._supabase.from('pass_downs').insert({user_id:session.user.id,officer_name:officer,message:text,created_at:time}).select('id').single();if(!error&&data)pdId=String(data.id);}}}catch(e){console.warn('submitAddPassDown error:',e.message);}passDowns.unshift({id:pdId,officer,text,time});saveStorage();closeAddPassDownSheet();renderPassDownsPage();renderHomePassDowns();showToast(paneVisible('home')?'task-toast':'pd-page-toast','✓ Pass down saved');
+}
 function openPassDownModal(){
   loadKeyState();
   loadBadgeState();
@@ -2489,7 +2578,9 @@ function openPassDownModal(){
   document.getElementById('pd-from').textContent=officer||'';
   document.getElementById('pd-subject').value='';
   textarea.value='';
-  updatePdBtn();
+  document.getElementById('pd-due').value='';document.getElementById('pd-due').min=_tkToday();
+  document.getElementById('pd-submit-btn').disabled=false;
+  setPdMode('task');
   document.getElementById('pd-modal').classList.add('open');
 }
 function closePassDownModal(){document.getElementById('pd-modal').classList.remove('open');}
@@ -2501,8 +2592,14 @@ async function submitPassDown(){
   const notesToCreate=[];
   if(_pdAutoKeysBlock)notesToCreate.push({text:_pdAutoKeysBlock.trim(),key_ids:Object.keys(keyCheckedOut)});
   if(_pdAutoBadgesBlock)notesToCreate.push({text:_pdAutoBadgesBlock.trim(),badge_ids:Object.keys(badgeCheckedOut)});
-  if(subject)notesToCreate.push({text:_pdCompose(subject,body)});
-  if(!notesToCreate.length)return;
+  const submitBtn=document.getElementById('pd-submit-btn');submitBtn.disabled=true;
+  let savedAsTask=false;
+  if(subject&&_pdMode==='task'){
+    savedAsTask=!!(await _tkCreate(subject,body,document.getElementById('pd-due').value));
+    if(!savedAsTask)console.warn('submitPassDown: task not saved, keeping the note as a pass down instead');
+  }
+  if(subject&&!savedAsTask)notesToCreate.push({text:_pdCompose(subject,body)});
+  if(!notesToCreate.length&&!savedAsTask){submitBtn.disabled=false;return;}
 
   for(const note of notesToCreate){
     let pdId='pd-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
@@ -2579,14 +2676,146 @@ function openPassDownNote(id){
   body.scrollTop=0;
 }
 function closePassDownNote(){document.getElementById('pd-view-sheet').classList.remove('open');}
-function renderHomePassDowns(){
-  prunePassDowns();
-  const list=document.getElementById('home-pd-list');
-  if(!list)return;
-  const notes=passDowns.filter(isOfficerNote).sort((a,b)=>new Date(b.time)-new Date(a.time));
-  document.getElementById('home-pd-count').textContent=notes.length;
-  list.innerHTML=notes.length?notes.slice(0,3).map(p=>`<button class="hpd-row" data-id="${_esc(p.id)}" onclick="openPassDownNote(this.dataset.id)"><div class="hpd-subject">${_esc(_pdSplit(p.text).subject)}</div><div class="hpd-meta">${_esc(p.officer)} · ${fmtRelative(p.time)}</div></button>`).join(''):'<div class="hpd-empty">No pass down notes.</div>';
+// ── Tasks (Supabase table `tasks`, see tasks_table.sql) ──
+// Open tasks stay on Home until an officer completes, reschedules or cancels them; each of those is logged to the DAR.
+// Closed tasks are kept in the list for 30 days. The local copy is only a cache for showing the card offline.
+var tasks;
+let _tkViewId=null,_tkTab='open',_taskRetryTimer=null;
+const _TK_CLOSED_DAYS=30;
+function _tk(){if(!Array.isArray(tasks)){try{tasks=JSON.parse(localStorage.getItem('tasks')||'[]');}catch(e){tasks=[];}if(!Array.isArray(tasks))tasks=[];}return tasks;}
+function _tkSave(){try{localStorage.setItem('tasks',JSON.stringify(_tk()));}catch(e){}}
+function _tkToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function _tkTomorrow(){const d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function _tkFmtDay(ymd){return new Date(ymd+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});}
+// rank: 0 overdue, 1 today, 2 later, 3 no date
+function _tkDue(t){const due=t&&t.due_date?String(t.due_date).slice(0,10):'';if(!due)return{rank:3,label:'',cls:''};const today=_tkToday();if(due<today)return{rank:0,label:'Overdue · '+_tkFmtDay(due),cls:'tk-late'};if(due===today)return{rank:1,label:'Today',cls:'tk-today'};if(due===_tkTomorrow())return{rank:2,label:'Tomorrow',cls:''};return{rank:2,label:_tkFmtDay(due),cls:''};}
+function _tkOpen(){return _tk().filter(t=>t.status==='open').sort((a,b)=>{const da=_tkDue(a),db=_tkDue(b);if(da.rank!==db.rank)return da.rank-db.rank;if(da.rank<3&&a.due_date!==b.due_date)return String(a.due_date)<String(b.due_date)?-1:1;return new Date(b.created_at)-new Date(a.created_at);});}
+function _tkClosed(){const cut=Date.now()-_TK_CLOSED_DAYS*864e5;return _tk().filter(t=>t.status!=='open'&&new Date(t.closed_at||t.updated_at||0).getTime()>=cut).sort((a,b)=>new Date(b.closed_at||0)-new Date(a.closed_at||0));}
+function _tkRow(t){
+  let meta;
+  if(t.status==='open'){const d=_tkDue(t);meta=(d.label?`<span class="${d.cls}">${_esc(d.label)}</span> · `:'')+_esc(t.created_by||'')+' · '+fmtRelative(t.created_at);}
+  else meta=(t.status==='completed'?'✓ Completed by ':'✕ Cancelled by ')+_esc(t.closed_by||'—')+' · '+fmtRelative(t.closed_at);
+  return `<button class="hpd-row" data-id="${_esc(String(t.id))}" onclick="openTask(this.dataset.id)"><div class="hpd-subject">${_esc(t.subject)}</div><div class="hpd-meta">${meta}</div></button>`;
 }
+function renderHomeTasks(){
+  const list=document.getElementById('home-task-list');if(!list)return;
+  const open=_tkOpen();
+  document.getElementById('home-task-count').textContent=open.length;
+  list.innerHTML=open.length?open.slice(0,3).map(_tkRow).join(''):'<div class="hpd-empty">No open tasks.</div>';
+}
+function renderTasksEverywhere(){
+  renderHomeTasks();
+  if(document.getElementById('tasks-all-sheet')?.classList.contains('open'))renderAllTasksList();
+  if(_tkViewId&&document.getElementById('task-view-sheet')?.classList.contains('open')){const t=_tk().find(x=>String(x.id)===_tkViewId);if(t)_tkFillViewer(t);}
+}
+function _tkUpsert(row){
+  if(!row||row.id==null)return;
+  const list=_tk();const i=list.findIndex(x=>String(x.id)===String(row.id));
+  if(i<0)list.unshift(row);else list[i]=Object.assign({},list[i],row);
+  _tkSave();renderTasksEverywhere();
+}
+async function loadTasksFromSupabase(){
+  try{
+    if(!window._supabase)return;
+    const{data:{session}}=await window._supabase.auth.getSession();
+    if(!session)return;
+    const since=new Date(Date.now()-_TK_CLOSED_DAYS*864e5).toISOString();
+    const{data,error}=await window._supabase.from('tasks').select('*').or('status.eq.open,closed_at.gte.'+since).order('created_at',{ascending:false}).limit(500);
+    if(error){console.warn('loadTasks error:',error.message);return;}
+    tasks=data||[];_tkSave();renderTasksEverywhere();
+  }catch(e){console.warn('loadTasks exception:',e.message);}
+}
+// Returns the saved row, or null if it couldn't be saved (no connection / not signed in / table missing).
+async function _tkCreate(subject,details,due){
+  try{
+    if(!window._supabase)return null;
+    const{data:{session}}=await window._supabase.auth.getSession();
+    if(!session)return null;
+    const{data,error}=await window._supabase.from('tasks').insert({created_by:officer||'—',subject:subject.replace(/\s+/g,' ').trim().slice(0,80),details:String(details||'').trim(),due_date:due||null}).select().single();
+    if(error||!data){console.warn('createTask error:',error&&error.message);return null;}
+    _tkUpsert(data);return data;
+  }catch(e){console.warn('createTask exception:',e.message);return null;}
+}
+// Live updates on their own channel, so a problem with the tasks table can't take down the main sync channel.
+function _setupTaskChannel(){
+  if(!window._supabase||!_supabaseUserId)return;
+  if(_taskRetryTimer){clearTimeout(_taskRetryTimer);_taskRetryTimer=null;}
+  if(window._taskChannel){const old=window._taskChannel;window._taskChannel=null;try{window._supabase.removeChannel(old);}catch(e){}}
+  const ch=window._supabase.channel('tasks-sync-'+_supabaseUserId);
+  window._taskChannel=ch;
+  ch.on('postgres_changes',{event:'*',schema:'public',table:'tasks'},(p)=>{
+    try{
+      if(p.eventType==='DELETE'){const id=p.old&&p.old.id;if(id==null)return;tasks=_tk().filter(t=>String(t.id)!==String(id));_tkSave();renderTasksEverywhere();return;}
+      _tkUpsert(p.new);
+    }catch(e){}
+  }).subscribe((status)=>{
+    if(window._taskChannel!==ch)return;
+    if(status==='SUBSCRIBED')loadTasksFromSupabase();
+    else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+      if(!_taskRetryTimer)_taskRetryTimer=setTimeout(()=>{_taskRetryTimer=null;if(window._taskChannel===ch)_setupTaskChannel();},30000);
+    }
+  });
+}
+// ── Task viewer ──
+function openTask(id){
+  const t=_tk().find(x=>String(x.id)===String(id));if(!t)return;
+  _tkViewId=String(t.id);
+  document.getElementById('task-view-note').value='';
+  const rd=document.getElementById('task-resched-date');rd.value='';rd.min=_tkToday();
+  document.getElementById('task-resched-btn').disabled=true;
+  showTaskNotDone(false);
+  _tkFillViewer(t);
+  document.getElementById('task-view-sheet').classList.add('open');
+  document.getElementById('task-view-body').scrollTop=0;
+}
+function _tkFillViewer(t){
+  document.getElementById('task-view-subject').textContent=t.subject||'';
+  document.getElementById('task-view-from').textContent='Added by '+(t.created_by||'—')+' · '+fmtFull(t.created_at);
+  const d=_tkDue(t),chip=document.getElementById('task-view-due');
+  chip.textContent=t.status==='open'&&d.label?(d.rank===2?'Due '+d.label:d.label):'';chip.className='tk-due '+(d.cls||'');chip.style.display=chip.textContent?'':'none';
+  document.getElementById('task-view-body').textContent=String(t.details||'').trim()||'No further details.';
+  const isOpen=t.status==='open',closed=document.getElementById('task-view-closed');
+  document.getElementById('task-view-actions').style.display=isOpen?'':'none';
+  closed.style.display=isOpen?'none':'block';
+  if(!isOpen)closed.textContent=(t.status==='completed'?'✓ Completed by ':'✕ Cancelled by ')+(t.closed_by||'—')+' · '+fmtFull(t.closed_at)+(t.close_note?'\n'+t.close_note:'');
+  closed.style.whiteSpace='pre-wrap';
+  const onShift=!!(officer&&shiftStart);
+  ['task-complete-btn','task-notdone-btn','task-cancel-btn'].forEach(b=>{document.getElementById(b).disabled=!onShift;});
+  if(!onShift)document.getElementById('task-resched-btn').disabled=true;
+  document.getElementById('task-view-hint').textContent=onShift?'':'Check in to close or reschedule tasks.';
+}
+function closeTask(){document.getElementById('task-view-sheet').classList.remove('open');_tkViewId=null;}
+function showTaskNotDone(show){document.getElementById('task-view-main').style.display=show?'none':'';document.getElementById('task-view-notdone').style.display=show?'':'none';}
+// Saves the change only if the task is still open (two officers tapping at once → only the first one counts), then logs it to the DAR.
+async function _tkCloseOut(patch,darTitle,darDetail,toastMsg){
+  const id=_tkViewId,t=_tk().find(x=>String(x.id)===id);if(!t)return;
+  const hint=document.getElementById('task-view-hint');
+  if(!officer||!shiftStart){hint.textContent='Check in to close or reschedule tasks.';return;}
+  const btns=['task-complete-btn','task-notdone-btn','task-cancel-btn','task-resched-btn'].map(b=>document.getElementById(b));
+  btns.forEach(b=>b.disabled=true);hint.textContent='';
+  let res=null;
+  try{
+    if(!window._supabase)throw new Error('offline');
+    res=await window._supabase.from('tasks').update(Object.assign({updated_at:new Date().toISOString()},patch)).eq('id',t.id).eq('status','open').select();
+  }catch(e){res={error:e};}
+  if(res.error){hint.textContent='Couldn’t save — check your connection and try again.';btns.forEach(b=>b.disabled=false);document.getElementById('task-resched-btn').disabled=!document.getElementById('task-resched-date').value;return;}
+  if(!res.data||!res.data.length){hint.textContent='Someone else already closed this task.';await loadTasksFromSupabase();return;}
+  _tkUpsert(res.data[0]);
+  addEntry('note',darTitle,darDetail);
+  closeTask();
+  showToast(paneVisible('home')?'task-toast':'pd-page-toast',toastMsg);
+}
+function _tkNote(){return document.getElementById('task-view-note').value.replace(/\s+/g,' ').trim();}
+function completeTask(){const t=_tk().find(x=>String(x.id)===_tkViewId);if(!t)return;const note=_tkNote();return _tkCloseOut({status:'completed',closed_at:new Date().toISOString(),closed_by:officer,close_note:note||null},'Task completed',t.subject+(note?' — '+note:''),'✓ Task completed');}
+function cancelTask(){const t=_tk().find(x=>String(x.id)===_tkViewId);if(!t)return;const note=_tkNote();return _tkCloseOut({status:'cancelled',closed_at:new Date().toISOString(),closed_by:officer,close_note:note||null},'Task cancelled',t.subject+(note?' — '+note:''),'Task cancelled');}
+function rescheduleTask(){const t=_tk().find(x=>String(x.id)===_tkViewId);if(!t)return;const nd=document.getElementById('task-resched-date').value;if(!nd)return;if(nd<_tkToday()){document.getElementById('task-view-hint').textContent='Pick today or a later date.';return;}const note=_tkNote();return _tkCloseOut({due_date:nd},'Task rescheduled',t.subject+' — moved to '+_tkFmtDay(nd)+(note?'. '+note:''),'✓ Task rescheduled');}
+// ── All tasks list ──
+function openAllTasks(){showTasksTab('open');document.getElementById('tasks-all-sheet').classList.add('open');loadTasksFromSupabase();}
+function closeAllTasks(){document.getElementById('tasks-all-sheet').classList.remove('open');}
+function showTasksTab(tab){_tkTab=tab;document.getElementById('tasks-tab-open').classList.toggle('act',tab==='open');document.getElementById('tasks-tab-closed').classList.toggle('act',tab==='closed');renderAllTasksList();}
+function renderAllTasksList(){const items=_tkTab==='open'?_tkOpen():_tkClosed();document.getElementById('tasks-all-list').innerHTML=items.length?items.map(_tkRow).join(''):`<div class="hpd-empty">${_tkTab==='open'?'No open tasks.':'No tasks closed in the last 30 days.'}</div>`;}
+// Home's top card shows tasks now; kept under this name because pass down changes already call it.
+function renderHomePassDowns(){renderHomeTasks();}
 // Same navigation as Reports → Pass downs, but always lands on the Active tab (the pane remembers the last tab used).
 function openActivePassDowns(){showPDSub('active',document.getElementById('pd-tab-active'));showPane('passdowns',null);}
 function renderPassDownsPage(){prunePassDowns();const list=document.getElementById('pd-full-list');const vis=_visiblePassDowns(passDowns).filter(p=>_fmtPdText(p.text).replace(/<[^>]*>/g,'').trim());if(!vis.length){list.innerHTML='<div class="pd-empty">No active pass downs.</div>';return;}list.innerHTML=vis.map(p=>`<div class="pd-full-item${_pdIsOfficerNote(p)?' pd-officer-note':''}"${_pdKind(p)==='nm'?' style="border-left:3px solid #E24B4A;padding-left:12px;background:rgba(226,75,74,0.04)"':''}><div style="display:flex;align-items:center;justify-content:space-between"><div class="pd-full-from">${p.officer}</div><div class="pd-full-time">${fmtRelative(p.time)}</div></div><div class="pd-full-text">${_fmtPdText(p.text)}</div><div class="pd-expires">Expires in ${daysUntilExpiry(p.time)} day${daysUntilExpiry(p.time)!==1?'s':''}</div></div>`).join('');}
@@ -4718,6 +4947,7 @@ async function _initApp(){
   await loadBadgeCheckedOutFromSupabase();
   loadMonthlySafetyTipFromSupabase();
   loadNearMissFromSupabase();
+  loadTasksFromSupabase();
   loadRecentPassDownsFromSupabase();
 
   // 5b. Start Realtime listeners now that we have a confirmed user
@@ -4822,6 +5052,7 @@ async function doLogin(){
     }else{
       showScreen('checkin');
       loadRecentPassDownsFromSupabase();
+      loadTasksFromSupabase();
     }
   }catch(e){
     errEl.textContent='Connection error. Please check your internet and try again.';
@@ -5042,6 +5273,7 @@ async function _ensureLiveSync(){
     loadBadgeCheckedOutFromSupabase();
     loadMonthlySafetyTipFromSupabase();
     loadNearMissFromSupabase();
+    loadTasksFromSupabase();
     loadRecentPassDownsFromSupabase();
     _setupRealtimeListeners();
     _startRealtimeHealthCheck();
@@ -5064,6 +5296,7 @@ function _setupRealtimeListeners(){
     window._realtimeChannel=null; // clear first, so the old channel's CLOSED event is ignored below
     try{window._supabase.removeChannel(old);}catch(e){}
   }
+  _setupTaskChannel(); // tasks sync on their own channel, rebuilt alongside this one
 
   // Returns true if pane-<id> is currently the visible pane
   const paneVisible=id=>{const el=document.getElementById('pane-'+id);return el&&el.style.display!=='none';};
@@ -5315,6 +5548,7 @@ function _startCatchupRefresh(){
       saveBadgeState();
       if(paneVisible('badges')){renderBadgesPane();}
     }catch(e){console.warn('[Catch-up] Badge refresh failed:',e.message);}
+    loadTasksFromSupabase();
   },120000);
 }
 
@@ -5585,7 +5819,6 @@ function _keyInfo(keyId){
   if(!cat||isNaN(idx)||idx<0||idx>=cat.keys.length)return null;
   return{cat,key:cat.keys[idx],keyId,catId,idx};
 }
-function _esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
 function renderKeysPane(){
   if(!Object.keys(keyCheckedOut).length) loadKeyState();
