@@ -757,6 +757,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-s
 .badges-out-cat{font-size:10px;color:var(--text-secondary)}
 .badges-return-btn{font-size:11px;font-family:inherit;font-weight:500;padding:5px 10px;border-radius:var(--radius-sm);background:none;border:0.5px solid var(--border-primary);cursor:pointer;color:var(--text-secondary);white-space:nowrap;flex-shrink:0}
 .badges-batch-meta{font-size:11px;color:var(--text-secondary);margin-bottom:8px}
+.badges-return-by{font-size:11px;font-weight:600;margin:-4px 0 8px}
+.badges-batch-card.badges-overdue{border-left:3px solid var(--text-danger)}
 .badges-return-all-btn{width:100%;padding:9px;font-size:13px;font-family:inherit;font-weight:600;background:none;border:0.5px solid var(--border-primary);border-radius:var(--radius-md);cursor:pointer;color:var(--text-primary);text-align:center;margin-top:4px}
 .badge-contact-suggestions{position:absolute;top:100%;left:0;right:0;z-index:5;background:var(--bg-primary);border:0.5px solid var(--border-primary);border-radius:var(--radius-md);margin-top:4px;max-height:180px;overflow-y:auto;display:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .badge-contact-suggestions.show{display:block}
@@ -2198,6 +2200,7 @@ function _showMeterPreviewStatus(type, msg) {
     <div class="form-group" style="position:relative"><label>Person's name <span style="color:var(--text-danger)">*</span></label><input type="text" id="badge-person-input" placeholder="Full name..." autocomplete="off" oninput="updateBadgeCheckoutBtn();onBadgeContactInput('name')" onblur="hideBadgeContactSuggestions('badge-person-suggestions')"><div class="badge-contact-suggestions" id="badge-person-suggestions"></div></div>
     <div class="form-group" style="position:relative"><label>Company / Tenant</label><input type="text" id="badge-company-input" placeholder="Company or tenant name..." autocomplete="off" oninput="onBadgeContactInput('company')" onblur="hideBadgeContactSuggestions('badge-company-suggestions')"><div class="badge-contact-suggestions" id="badge-company-suggestions"></div></div>
     <div class="form-group"><label>Phone number</label><input type="tel" id="badge-phone-input" placeholder="e.g. (801) 555-0100"></div>
+    <div class="form-group"><label for="badge-return-by-input">Return by <span class="tk-opt">optional</span></label><input type="date" id="badge-return-by-input"></div>
     <div class="form-group"><label>Notes</label><textarea id="badge-notes-input" placeholder="Optional notes..." style="height:60px"></textarea></div>
     <button class="modal-primary-btn" id="badge-checkout-confirm-btn" onclick="confirmBadgeCheckout()" disabled>Check out badges</button>
     <button class="modal-secondary-btn" onclick="closeBadgeCheckoutSheet()">Cancel</button>
@@ -2286,6 +2289,7 @@ const nowDate=new Date(),curMonth=nowDate.getMonth(),curYear=nowDate.getFullYear
 const initials=n=>n.split(' ').map(p=>p[0]).join('');
 const officerSlug=n=>(n||'').toLowerCase().trim().replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,'-');
 const fmt=d=>new Date(d).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true});
+const fmtIssued=d=>{const t=new Date(d),now=new Date(),y=new Date(now);y.setDate(y.getDate()-1);const day=t.toDateString()===now.toDateString()?'Today':t.toDateString()===y.toDateString()?'Yesterday':t.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});return day+' '+fmt(d);};
 const fmtFull=d=>new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true});
 const fmtDate=d=>new Date(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
 const fmtMonthYear=d=>new Date(d).toLocaleDateString('en-US',{month:'long',year:'numeric'});
@@ -5431,7 +5435,7 @@ function _setupRealtimeListeners(){
           // Deduplicate: if data is identical skip re-render
           const existing=badgeCheckedOut[r.badge_id];
           if(existing&&existing.person===r.person&&String(existing.time)===String(new Date(r.checked_out_at)))return;
-          badgeCheckedOut[r.badge_id]={badgeId:r.badge_id,badgeLabel:r.badge_label||r.badge_id,catId:'',catLabel:r.cat_label||'',person:r.person||'',company:r.company||'',phone:r.phone||'',notes:r.notes||'',time:new Date(r.checked_out_at||Date.now()),issuedBy:r.issued_by||'',batchId:r.batch_id||''};
+          badgeCheckedOut[r.badge_id]={badgeId:r.badge_id,badgeLabel:r.badge_label||r.badge_id,catId:'',catLabel:r.cat_label||'',person:r.person||'',company:r.company||'',phone:r.phone||'',notes:r.notes||'',time:new Date(r.checked_out_at||Date.now()),issuedBy:r.issued_by||'',batchId:r.batch_id||'',returnBy:r.return_by||null};
         }else if(payload.eventType==='DELETE'){
           const r=payload.old;
           if(!r?.badge_id||!badgeCheckedOut[r.badge_id])return; // already gone locally
@@ -5919,7 +5923,7 @@ function _buildKeysOut(){
       <div class="keys-batch-person">${_esc(b.person)}</div>
       ${contact?`<div class="keys-batch-company">${_esc(contact)}</div>`:''}
       <div class="keys-batch-keys-list">${keyRows}</div>
-      <div class="keys-batch-meta">Issued ${fmt(b.time)} by ${_esc(b.issuedBy)}</div>
+      <div class="keys-batch-meta">Issued ${fmtIssued(b.time)} by ${_esc(b.issuedBy)}</div>
       ${multiActions}
     </div>`;
   }).join('');
@@ -6231,7 +6235,7 @@ function openKeyReturnSheet(keyId,batchId){
     `<div style="background:var(--bg-secondary);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:14px">
       <div style="font-size:15px;font-weight:600;color:var(--text-primary);margin-bottom:3px">${_esc(entry.person)}</div>
       ${contact?`<div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px">${_esc(contact)}</div>`:''}
-      <div style="font-size:11px;color:var(--text-tertiary)">Issued ${fmt(entry.time)} by ${_esc(entry.issuedBy)}</div>
+      <div style="font-size:11px;color:var(--text-tertiary)">Issued ${fmtIssued(entry.time)} by ${_esc(entry.issuedBy)}</div>
     </div>`;
   const batchEl=document.getElementById('key-return-batch-list');
   if(isBatch){
@@ -6461,7 +6465,8 @@ async function loadBadgeCheckedOutFromSupabase(){
         notes:r.notes||'',
         time:new Date(r.checked_out_at||Date.now()),
         issuedBy:r.issued_by||'',
-        batchId:r.batch_id||''
+        batchId:r.batch_id||'',
+        returnBy:r.return_by||null
       };
     });
     // Reconcile: drop any locally-held badge no longer present remotely (e.g. returned on
@@ -6566,6 +6571,14 @@ function _buildBadgeCats(){
   }).join('');
 }
 
+// Return-by status for the Badges Out tab. rank: 0 overdue, 1 due today, 2 later. null when no return date was set.
+function _badgeReturnStatus(returnBy){
+  if(!returnBy)return null;
+  const d=String(returnBy).slice(0,10),today=_tkToday();
+  if(d<today)return{rank:0,text:'Overdue · was due '+_tkFmtDay(d),color:'var(--text-danger)'};
+  if(d===today)return{rank:1,text:'Due back today',color:'var(--text-warning)'};
+  return{rank:2,text:'Return by '+_tkFmtDay(d),color:'var(--text-secondary)'};
+}
 function _buildBadgesOut(){
   const outEntries=Object.values(badgeCheckedOut);
   if(!outEntries.length)return'<div class="badges-empty">No badges are currently checked out.</div>';
@@ -6574,8 +6587,12 @@ function _buildBadgesOut(){
     const bid=e.batchId||e.id;
     if(!batches[bid])batches[bid]={bid,person:e.person,company:e.company,phone:e.phone,issuedBy:e.issuedBy,time:e.time,keys:[]};
     batches[bid].keys.push(e);
+    if(!batches[bid].returnBy&&e.returnBy)batches[bid].returnBy=e.returnBy; // a batch shares one return date
   });
-  return Object.values(batches).map(b=>{
+  // Overdue first, then due today, then the rest in their existing order (sort is stable)
+  const _rank=b=>{const st=_badgeReturnStatus(b.returnBy);return st?st.rank:2;};
+  return Object.values(batches).sort((a,b)=>_rank(a)-_rank(b)).map(b=>{
+    const rs=_badgeReturnStatus(b.returnBy);
     const singleTextBtn=(b.keys.length===1&&b.phone)?`<button class="badges-return-btn" onclick="textBadgeContact('${b.keys[0].badgeId}',null)">Text</button>`:'';
     const keyRows=b.keys.map(e=>`<div class="badges-key-row">
       <div style="flex:1"><div class="badges-out-label">${_esc(e.badgeLabel)}</div><div class="badges-out-cat">${_esc(e.catLabel)}</div></div>
@@ -6584,11 +6601,12 @@ function _buildBadgesOut(){
     </div>`).join('');
     const contact=[b.company,b.phone].filter(Boolean).join(' · ');
     const multiActions=b.keys.length>1?`<div style="display:flex;gap:8px;align-items:center"><button class="badges-return-all-btn" style="flex:1" onclick="openBadgeReturnSheet(null,'${b.bid}')">Return all badges from this batch</button>${b.phone?`<button class="badges-return-btn" style="flex-shrink:0" onclick="textBadgeContact(null,'${b.bid}')">Text</button>`:''}</div>`:'';
-    return`<div class="badges-batch-card">
+    return`<div class="badges-batch-card${rs&&rs.rank===0?' badges-overdue':''}">
       <div class="badges-batch-person">${_esc(b.person)}</div>
       ${contact?`<div class="badges-batch-company">${_esc(contact)}</div>`:''}
       <div class="badges-batch-keys-list">${keyRows}</div>
-      <div class="badges-batch-meta">Issued ${fmt(b.time)} by ${_esc(b.issuedBy)}</div>
+      <div class="badges-batch-meta">Issued ${fmtIssued(b.time)} by ${_esc(b.issuedBy)}</div>
+      ${rs?`<div class="badges-return-by" style="color:${rs.color}">${rs.text}</div>`:''}
       ${multiActions}
     </div>`;
   }).join('');
@@ -6708,6 +6726,7 @@ function openBadgeCheckoutSheet(){
   document.getElementById('badge-company-input').value='';
   document.getElementById('badge-phone-input').value='';
   document.getElementById('badge-notes-input').value='';
+  const returnByInput=document.getElementById('badge-return-by-input');returnByInput.value='';returnByInput.min=_tkToday();
   document.getElementById('badge-person-suggestions').classList.remove('show');
   document.getElementById('badge-company-suggestions').classList.remove('show');
   const btn=document.getElementById('badge-checkout-confirm-btn');
@@ -6732,6 +6751,7 @@ async function confirmBadgeCheckout(){
   const company=document.getElementById('badge-company-input').value.trim();
   const phone=document.getElementById('badge-phone-input').value.trim();
   const notes=document.getElementById('badge-notes-input').value.trim();
+  const returnBy=document.getElementById('badge-return-by-input').value||null;
   const batchId='batch_'+Date.now();
   const time=new Date().toISOString();
   const issuedBy=officer||'—';
@@ -6739,7 +6759,7 @@ async function confirmBadgeCheckout(){
   [...badgeSelection].forEach(badgeId=>{
     const info=_badgeInfo(badgeId);
     if(!info)return;
-    const entry={id:'blog_out_'+Date.now()+'_'+badgeId,batchId,badgeId,badgeLabel:info.key,catLabel:info.cat.label,type:'out',person,company,phone,notes,issuedBy,time};
+    const entry={id:'blog_out_'+Date.now()+'_'+badgeId,batchId,badgeId,badgeLabel:info.key,catLabel:info.cat.label,type:'out',person,company,phone,notes,issuedBy,time,returnBy};
     badgeLog.push(entry);
     badgeCheckedOut[badgeId]=entry;
     badgeLabels.push(info.key);
@@ -6761,7 +6781,8 @@ async function confirmBadgeCheckout(){
             issued_by:issuedBy,
             batch_id:batchId,
             checked_out_at:time,
-            shift_id:shiftId
+            shift_id:shiftId,
+            return_by:returnBy
           };
         }).filter(Boolean);
         if(rows.length){
@@ -6789,7 +6810,8 @@ async function confirmBadgeCheckout(){
             person,company,phone,notes,
             issued_by:issuedBy,
             batch_id:batchId,
-            event_time:time
+            event_time:time,
+            return_by:returnBy
           };
         }).filter(Boolean);
         if(logRows.length){
@@ -6900,7 +6922,8 @@ function openBadgeReturnSheet(badgeId,batchId){
     `<div style="background:var(--bg-secondary);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:14px">
       <div style="font-size:15px;font-weight:600;color:var(--text-primary);margin-bottom:3px">${_esc(entry.person)}</div>
       ${contact?`<div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px">${_esc(contact)}</div>`:''}
-      <div style="font-size:11px;color:var(--text-tertiary)">Issued ${fmt(entry.time)} by ${_esc(entry.issuedBy)}</div>
+      <div style="font-size:11px;color:var(--text-tertiary)">Issued ${fmtIssued(entry.time)} by ${_esc(entry.issuedBy)}</div>
+      ${(rs=>rs?`<div style="font-size:11px;font-weight:600;margin-top:3px;color:${rs.color}">${rs.text}</div>`:'')(_badgeReturnStatus(entry.returnBy))}
     </div>`;
   const batchEl=document.getElementById('badge-return-batch-list');
   if(isBatch){
