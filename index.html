@@ -2289,7 +2289,7 @@ const nowDate=new Date(),curMonth=nowDate.getMonth(),curYear=nowDate.getFullYear
 const initials=n=>n.split(' ').map(p=>p[0]).join('');
 const officerSlug=n=>(n||'').toLowerCase().trim().replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,'-');
 const fmt=d=>new Date(d).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true});
-const fmtIssued=d=>{const t=new Date(d),now=new Date(),y=new Date(now);y.setDate(y.getDate()-1);const day=t.toDateString()===now.toDateString()?'Today':t.toDateString()===y.toDateString()?'Yesterday':t.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});return day+' '+fmt(d);};
+const fmtIssued=d=>{const t=new Date(d),now=new Date(),y=new Date(now);y.setDate(y.getDate()-1);const day=t.toDateString()===now.toDateString()?'Today':t.toDateString()===y.toDateString()?'Yesterday':t.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});return day+' @ '+fmt(d);};
 const fmtFull=d=>new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true});
 const fmtDate=d=>new Date(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
 const fmtMonthYear=d=>new Date(d).toLocaleDateString('en-US',{month:'long',year:'numeric'});
